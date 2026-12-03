@@ -1,0 +1,5 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "/laboratorio_js_atualizado.html" }
+  ]
+}
