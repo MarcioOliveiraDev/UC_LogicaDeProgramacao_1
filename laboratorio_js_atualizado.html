@@ -1,0 +1,3734 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Laboratório JS · Lógica de Programação I</title>
+<style>
+  :root {
+    --azul: #164092; --laranja: #E8490F; --amarelo: #F7DF1E;
+    --bg: #F3F6FB; --painel: #FFFFFF; --texto: #1F2937; --suave: #5B6575; --borda: #D5DDEB;
+    --ok: #1E8E5A; --erro: #C62828; --erro-bg: #FDECEC;
+    --fs: 15px;
+    /* editor: tema escuro do VS Code (Dark+) */
+    --ed-bg: #1E1E1E; --ed-tx: #D4D4D4; --ed-gutter: #858585; --ed-gutter-bg: #1E1E1E; --ed-sel: rgba(38, 79, 120, .75);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --bg: #0B1220; --painel: #121B2E; --texto: #E6EBF5; --suave: #9AA7C0; --borda: #26324A; --erro-bg: #3A1518; }
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body { margin: 0; background: var(--bg); color: var(--texto); font-family: Arial, Helvetica, sans-serif; display: flex; flex-direction: column; min-height: 100vh; }
+  header { background: var(--azul); color: #fff; padding: 10px 16px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .logo { background: var(--amarelo); color: #1F1F1F; font-weight: 700; border-radius: 8px; padding: 6px 9px; font-size: 18px; }
+  header h1 { font-size: 19px; margin: 0; }
+  header .sub { font-size: 13px; opacity: .85; }
+  .barra { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; padding: 10px 16px; }
+  .barra .sep { flex: 1; }
+  select, button { font: inherit; font-size: 14px; border-radius: 8px; padding: 8px 12px; border: 1px solid var(--borda); background: var(--painel); color: var(--texto); cursor: pointer; }
+  select { max-width: 340px; }
+  button.primario { background: var(--laranja); border-color: var(--laranja); color: #fff; font-weight: 700; }
+  button:disabled { opacity: .45; cursor: not-allowed; }
+  button:focus-visible, select:focus-visible { outline: 3px solid var(--amarelo); outline-offset: 2px; }
+  .grupo-btn { display: inline-flex; }
+  .grupo-btn button { border-radius: 0; }
+  .grupo-btn button:first-child { border-radius: 8px 0 0 8px; }
+  .grupo-btn button:last-child { border-radius: 0 8px 8px 0; border-left: 0; }
+
+  .desafio { margin: 0 16px 10px; background: var(--painel); border: 2px solid var(--laranja); border-radius: 12px; padding: 12px 14px; display: grid; grid-template-columns: 1.1fr 1.1fr auto; gap: 14px; align-items: start; }
+  .desafio[hidden] { display: none; }
+  .desafio-titulo { font-weight: 700; color: var(--laranja); margin-bottom: 4px; }
+  #desafio-enunciado { font-size: 15px; line-height: 1.4; }
+  .desafio .rot { font-size: 11px; letter-spacing: .08em; text-transform: uppercase; color: var(--suave); margin-bottom: 4px; }
+  #desafio-esperado { margin: 0; font: 14px/1.45 Consolas, "Courier New", monospace; background: var(--bg); border: 1px solid var(--borda); border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; max-height: 170px; overflow: auto; }
+  #desafio-esperado .teste { color: var(--azul); font-weight: 700; font-family: Arial, sans-serif; font-size: 12px; }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #desafio-esperado .teste { color: #8FB3FF; } }
+  .desafio-acoes { display: flex; flex-direction: column; gap: 8px; min-width: 210px; }
+  button.verificar { background: var(--ok); border-color: var(--ok); color: #fff; font-weight: 700; }
+  #desafio-resultado { font-size: 14px; line-height: 1.4; max-width: 330px; }
+  #desafio-resultado .ok { color: var(--ok); font-weight: 700; }
+  #desafio-resultado .falha { color: var(--erro); font-weight: 700; }
+  #desafio-resultado code { font-family: Consolas, monospace; background: var(--erro-bg); padding: 0 3px; border-radius: 4px; }
+
+  main { display: grid; grid-template-columns: 1.3fr 1fr; gap: 14px; padding: 0 16px 12px; flex: 1 1 auto; min-height: 420px; }
+  .direita { display: grid; grid-template-rows: 1fr; gap: 14px; min-height: 0; }
+  main.modo-html .direita { grid-template-rows: 1.1fr 1fr; }
+  .caixa { background: var(--painel); border: 1px solid var(--borda); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-height: 0; }
+  .caixa h2 { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; margin: 0; padding: 9px 14px; color: var(--suave); border-bottom: 1px solid var(--borda); display: flex; justify-content: space-between; gap: 10px; }
+  .caixa h2 .modo { letter-spacing: 0; text-transform: none; font-weight: 700; color: var(--laranja); }
+  #caixa-pagina { display: none; }
+  main.modo-html #caixa-pagina { display: flex; }
+  #pagina { flex: 1; border: 0; background: #fff; width: 100%; }
+
+  /* ---------- editor ---------- */
+  .editor { position: relative; display: flex; flex: 1; background: var(--ed-bg); min-height: 0; overflow: hidden; }
+  .linhas { padding: 12px 10px 12px 8px; color: var(--ed-gutter); background: var(--ed-gutter-bg); text-align: right; font: var(--fs)/1.5 Consolas, "Courier New", monospace; user-select: none; white-space: pre; min-width: 46px; overflow: hidden; }
+  .linhas .err { color: #fff; background: #C62828; border-radius: 3px; padding: 0 3px; }
+  .area { position: relative; flex: 1; min-width: 0; }
+  .area textarea, .area pre {
+    position: absolute; inset: 0; margin: 0; border: 0; padding: 12px 14px 12px 6px;
+    font: var(--fs)/1.5 Consolas, "Courier New", monospace; font-variant-ligatures: none; letter-spacing: 0;
+    tab-size: 2; white-space: pre; overflow-wrap: normal; word-wrap: normal;
+  }
+  .area pre { color: var(--ed-tx); overflow: hidden; pointer-events: none; }
+  .area textarea { resize: none; background: transparent; color: transparent; -webkit-text-fill-color: transparent; caret-color: #AEAFAD; overflow: auto; outline: none; z-index: 2; }
+  .area textarea::selection { background: var(--ed-sel); -webkit-text-fill-color: transparent; }
+  .marca-erro { position: absolute; left: 0; right: 0; background: rgba(244, 71, 71, .18); border-left: 3px solid #F44747; pointer-events: none; z-index: 1; display: none; }
+  /* cores do VS Code Dark+ */
+  .t-com { color: #6A9955; }
+  .t-str { color: #CE9178; }
+  .t-num { color: #B5CEA8; }
+  .t-kw  { color: #569CD6; }
+  .t-ctl { color: #C586C0; }
+  .t-var { color: #9CDCFE; }
+  .t-fn  { color: #DCDCAA; }
+  .t-cls { color: #4EC9B0; }
+  .t-op  { color: #D4D4D4; }
+  .t-esc { color: #D7BA7D; }
+  .t-int { color: #569CD6; }
+  .t-b0 { color: #FFD700; } .t-b1 { color: #DA70D6; } .t-b2 { color: #179FFF; }
+  .t-bx { color: #F44747; text-decoration: underline wavy #F44747; }
+  .t-tag { color: #569CD6; } .t-pun { color: #808080; } .t-att { color: #9CDCFE; } .t-ent { color: #569CD6; }
+
+  /* ---------- console ---------- */
+  #saida { flex: 1; margin: 0; padding: 10px 14px; font: var(--fs)/1.5 Consolas, "Courier New", monospace; overflow: auto; white-space: pre-wrap; word-break: break-word; }
+  #saida .linha::before { content: "› "; color: var(--suave); }
+  #saida .alerta::before { content: "🔔 "; }
+  #saida .entrada { color: var(--suave); font-style: italic; }
+  #saida .entrada::before { content: "⌨ "; font-style: normal; }
+  #saida .teste { color: var(--azul); font-family: Arial, sans-serif; font-size: 13px; font-weight: 700; border-bottom: 1px dashed var(--borda); margin-bottom: 6px; padding-bottom: 4px; }
+  #saida .erro { color: var(--erro); background: var(--erro-bg); border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-family: Arial, sans-serif; font-size: 14px; }
+  #saida .erro b { display: block; margin-bottom: 4px; }
+  #saida .info { color: var(--suave); font-family: Arial, sans-serif; font-size: 13px; }
+  #saida .ok { color: var(--ok); font-family: Arial, sans-serif; font-size: 13px; }
+  footer { color: var(--suave); font-size: 12px; padding: 0 16px 12px; }
+  kbd { font-family: Consolas, monospace; font-size: 11px; border: 1px solid var(--borda); border-bottom-width: 2px; border-radius: 4px; padding: 0 4px; background: var(--painel); }
+  header, .barra, .desafio, footer { flex-shrink: 0; }
+  /* tela estreita ou com zoom: uma coluna, cada painel com altura própria (o rodapé fica sempre embaixo) */
+  @media (max-width: 900px) {
+    html, body { height: auto; }
+    main { grid-template-columns: 1fr; flex: none; min-height: 0; }
+    main > .caixa { height: 65vh; min-height: 300px; }
+    .direita, main.modo-html .direita { grid-template-rows: auto; }
+    .direita > .caixa { height: 50vh; min-height: 240px; }
+    .desafio { grid-template-columns: 1fr; }
+    .barra .sep { display: none; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="logo">JS</span>
+  <div>
+    <h1>Laboratório JS · Lógica de Programação I</h1>
+    <div class="sub">SENAI · Técnico em Desenvolvimento de Sistemas</div>
+  </div>
+</header>
+
+<div class="barra">
+  <button class="primario" id="executar" title="Ctrl + Enter">▶ Executar</button>
+  <button id="limpar">Limpar saída</button>
+  <select id="exemplos" aria-label="Carregar exemplo ou desafio">
+    <option value="">📚 Carregar exemplo ou desafio…</option>
+  </select>
+  <button id="abrir" title="Abrir um arquivo .js ou .html do computador">📂 Abrir</button>
+  <input type="file" id="arquivo" accept=".js,.html,.htm,.txt" hidden>
+  <span class="grupo-btn">
+    <button id="baixar-html" title="Página pronta: abre no navegador com dois cliques">⬇ Baixar .html</button>
+    <button id="baixar-js" title="Só o código JavaScript">.js</button>
+  </span>
+  <span class="sep"></span>
+  <span class="grupo-btn" aria-label="Tamanho da letra">
+    <button id="menor" title="Diminuir letra">A−</button>
+    <button id="maior" title="Aumentar letra">A+</button>
+  </span>
+</div>
+
+<section class="desafio" id="desafio" hidden aria-label="Desafio">
+  <div>
+    <div class="desafio-titulo" id="desafio-nome"></div>
+    <div id="desafio-enunciado"></div>
+  </div>
+  <div>
+    <div class="rot">Saída esperada</div>
+    <pre id="desafio-esperado"></pre>
+  </div>
+  <div class="desafio-acoes">
+    <button class="verificar" id="verificar">✔ Verificar</button>
+    <button id="fechar-desafio">Fechar desafio</button>
+    <div id="desafio-resultado" role="status" aria-live="polite"></div>
+  </div>
+</section>
+
+<main id="main">
+  <section class="caixa">
+    <h2><span>Seu código</span><span><span class="modo" id="modo">JavaScript</span> · <span id="contador">1 linha</span></span></h2>
+    <div class="editor">
+      <div class="linhas" id="linhas" aria-hidden="true">1</div>
+      <div class="area">
+        <div class="marca-erro" id="marca-erro"></div>
+        <pre id="realce" aria-hidden="true"></pre>
+        <textarea id="codigo" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" aria-label="Editor de código"></textarea>
+      </div>
+    </div>
+  </section>
+  <div class="direita">
+    <section class="caixa" id="caixa-pagina">
+      <h2><span>Página</span><span>o seu HTML rodando</span></h2>
+      <iframe id="pagina" title="Página" sandbox="allow-scripts allow-modals allow-forms"></iframe>
+    </section>
+    <section class="caixa">
+      <h2><span>Console (saída)</span></h2>
+      <pre id="saida"><span class="info">Clique em ▶ Executar para rodar o seu código.</span></pre>
+    </section>
+  </div>
+</main>
+<footer>
+  <kbd>Ctrl</kbd>+<kbd>Enter</kbd> executa · <kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd> indenta · <kbd>Ctrl</kbd>+<kbd>/</kbd> ou <kbd>Ctrl</kbd>+<kbd>;</kbd> comenta a linha ·
+  Funciona sem internet. O código fica salvo neste navegador até você limpar o histórico. Comece com &lt;!DOCTYPE html&gt; para rodar uma página HTML.
+</footer>
+
+<script>
+// =====================================================================
+// EXEMPLOS E DESAFIOS (um grupo por aula).
+// Desafio = objeto com enunciado, testes [{entradas, esperado}], exige/proibe e codigo inicial.
+// entradas: respostas que o ✔ Verificar digita nos prompt (null = Cancelar).
+// =====================================================================
+const EXEMPLOS = {
+  "Aula 1 · Primeiros passos": {
+    "Primeiro programa":
+`// Meu primeiro programa
+console.log("Olá, SENAI!");
+console.log(2 + 3);`,
+    "Variáveis (let e const)":
+`let idade = 16;      // pode mudar
+idade = idade + 1;   // agora vale 17
+const PI = 3.14;     // não muda
+
+console.log(idade);
+console.log(PI);`,
+    "Tipos de dados":
+`let lanche = "coxinha";
+let preco = 4.50;
+let pago = true;
+let troco;
+
+console.log(typeof lanche);
+console.log(typeof preco);
+console.log(typeof pago);
+console.log(typeof troco);`,
+    "Operadores":
+`console.log(7 + 2);
+console.log(7 - 2);
+console.log(7 * 2);
+console.log(7 / 2);
+console.log(7 % 2);
+console.log(2 ** 3);
+console.log(2 + 3 * 4);
+console.log((2 + 3) * 4);
+console.log("2" + "2"); // pegadinha!`,
+    "Entrada e saída":
+`let nome = prompt("Seu nome?");
+let idade = Number(prompt("Sua idade?"));
+let futuro = idade + 10;
+
+console.log("Olá, " + nome);
+console.log(\`Em 10 anos: \${futuro} anos\`);`,
+    "Teste de mesa":
+`let a = 3;            // 1
+let b = 4;            // 2
+let c = a + b;        // 3
+a = c * 2;            // 4
+console.log(a, b, c); // 5`,
+    "A1 · Mão na massa 1 · fale com o computador":
+`// Missão 1.1: mostre o seu nome e a sua turma
+// Missão 1.2: escreva um comentário com a data de hoje no topo
+
+console.log("Seu nome aqui");
+console.log("Sua turma aqui");
+`,
+    "🎯 A1 · Missão 1.3 · horas de um ano": {
+      enunciado: "Mostre quantas horas tem um ano. Faça a conta 365 * 24 dentro do console.log (não escreva o resultado pronto).",
+      testes: [
+        { entradas: [], esperado: ["8760"] }
+      ],
+      exige: [["365 * 24", "Faça a conta 365 * 24 dentro do console.log."]],
+      proibe: [["8760", "Não escreva o resultado pronto: deixe o computador fazer a conta."]],
+      codigo: `// A1 · Missão 1.3 · horas de um ano
+// Mostre quantas horas tem um ano. Faça a conta 365 * 24 dentro do
+// console.log (não escreva o resultado pronto).
+
+`
+    },
+    "🎯 A1 · Missão 1.4 · texto ou conta?": {
+      enunciado: "Mostre console.log(\"2 + 2\") e depois console.log(2 + 2). Compare as duas linhas: o que muda?",
+      testes: [
+        { entradas: [], esperado: ["2 + 2", "4"] }
+      ],
+      codigo: `// A1 · Missão 1.4 · texto ou conta?
+// Mostre console.log("2 + 2") e depois console.log(2 + 2). Compare as duas
+// linhas: o que muda?
+
+`
+    },
+    "🎯 A1 · Missão 2.1 · idade pelo ano": {
+      enunciado: "Peça o ano de nascimento com prompt e mostre a idade em 2026 assim: Idade: 16",
+      testes: [
+        { entradas: ["2010"], esperado: ["Idade: 16"] },
+        { entradas: ["2000"], esperado: ["Idade: 26"] }
+      ],
+      exige: [["prompt", "Use prompt para perguntar o ano."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A1 · Missão 2.1 · idade pelo ano
+// Peça o ano de nascimento com prompt e mostre a idade em 2026 assim:
+// Idade: 16
+
+`
+    },
+    "🎯 A1 · Missão 2.2 · média de 3 notas": {
+      enunciado: "Guarde as notas 7, 8 e 9 em três variáveis e mostre a média assim: Média: 8",
+      testes: [
+        { entradas: [], esperado: ["Média: 8"] }
+      ],
+      exige: [["/ 3", "Divida a soma por 3: (nota1 + nota2 + nota3) / 3."]],
+      proibe: [["Média: 8\"", "Não escreva o 8 pronto: calcule a média."]],
+      codigo: `// A1 · Missão 2.2 · média de 3 notas
+// Guarde as notas 7, 8 e 9 em três variáveis e mostre a média assim:
+// Média: 8
+
+`
+    },
+    "🎯 A1 · Missão 2.3 · real para dólar": {
+      enunciado: "Converta R$ 50 em dólar com const COTACAO = 5.40; (valor fictício) e mostre com 2 casas decimais assim: US$ 9.26 (use .toFixed(2)).",
+      testes: [
+        { entradas: [], esperado: ["US$ 9.26"] }
+      ],
+      exige: [["const COTACAO = 5.40", "Crie a constante COTACAO = 5.40."], ["toFixed(2)", "Use .toFixed(2) para mostrar 2 casas."]],
+      codigo: `// A1 · Missão 2.3 · real para dólar
+// Converta R$ 50 em dólar com const COTACAO = 5.40; (valor fictício) e
+// mostre com 2 casas decimais assim: US$ 9.26 (use .toFixed(2)).
+
+`
+    },
+    "🎯 A1 · Missão 2.4 · resto da divisão": {
+      enunciado: "Use o operador % para mostrar o resto de 17 dividido por 5.",
+      testes: [
+        { entradas: [], esperado: ["2"] }
+      ],
+      exige: [["17 % 5", "Faça a conta 17 % 5."]],
+      codigo: `// A1 · Missão 2.4 · resto da divisão
+// Use o operador % para mostrar o resto de 17 dividido por 5.
+
+`
+    },
+    "🏆 A1 · Desafio: Calculadora da Cantina": {
+      enunciado: "Pergunte o lanche, o preço e a quantidade (3 prompts, nessa ordem). Mostre o pedido e o total com 2 casas decimais (toFixed). Preço se digita com ponto: 4.50.",
+      testes: [
+        { entradas: ["coxinha", "4.50", "3"], esperado: ["Pedido: 3x coxinha", "Total: R$ 13.50"] },
+        { entradas: ["suco", "3", "2"], esperado: ["Pedido: 2x suco", "Total: R$ 6.00"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["toFixed(2)", "Mostre o total com .toFixed(2)."]],
+      codigo: `// Calculadora da Cantina
+// Nome: ____________  Turma: ______
+
+// ENTRADA: pergunte o lanche, o preço e a quantidade
+
+
+// PROCESSAMENTO: calcule o total
+
+
+// SAÍDA: mostre o pedido e o total
+
+`
+    },
+    "🏆 A1 · Desafio: Calculadora + bônus (troco)": {
+      enunciado: "Bônus: depois do total, pergunte quanto o cliente pagou (4º prompt) e mostre o troco com 2 casas.",
+      testes: [
+        { entradas: ["coxinha", "4.50", "3", "20"], esperado: ["Pedido: 3x coxinha", "Total: R$ 13.50", "Troco: R$ 6.50"] },
+        { entradas: ["suco", "3", "2", "10"], esperado: ["Pedido: 2x suco", "Total: R$ 6.00", "Troco: R$ 4.00"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Bônus: cole aqui a sua Calculadora da Cantina
+// e acrescente o troco no final
+
+`
+    }
+  },
+  "Aula 2 · Decisões": {
+    "Operadores relacionais":
+`console.log(10 > 7);
+console.log(10 < 7);
+console.log(7 >= 7);
+console.log(8 <= 5);
+console.log(5 === 5);
+console.log(5 !== 3);
+
+// = guarda, === compara valor e tipo
+console.log(5 === "5"); // false
+console.log(5 == "5");  // true (evite o ==)`,
+    "if / else: par ou ímpar":
+`let n = Number(prompt("Número?"));
+
+if (n % 2 === 0) {
+  console.log("par");
+} else {
+  console.log("ímpar");
+}`,
+    "Aprovado ou recuperação":
+`// ENTRADA
+const nota1 = Number(prompt("Nota 1?"));
+const nota2 = Number(prompt("Nota 2?"));
+
+// PROCESSAMENTO
+const media = (nota1 + nota2) / 2;
+
+// DECISÃO E SAÍDA
+if (media >= 7) {
+  console.log("Aprovado!");
+} else {
+  console.log("Recuperação");
+}`,
+    "else if: três caminhos":
+`const nota = Number(prompt("Nota?"));
+
+if (nota >= 7) {
+  console.log("Aprovado");
+} else if (nota >= 5) {
+  console.log("Recuperação");
+} else {
+  console.log("Reprovado");
+}`,
+    "Operadores lógicos (&& || !)":
+`console.log(true && true);   // true
+console.log(true && false);  // false
+console.log(true || false);  // true
+console.log(false || false); // false
+console.log(!true);          // false
+
+const idade = 16;
+console.log(idade >= 16 && idade < 18); // true`,
+    "Meia-entrada (||)":
+`const idade = Number(prompt("Idade?"));
+const estudante = prompt("Estudante? (sim/não)");
+
+if (idade < 18 || estudante === "sim") {
+  console.log("Meia-entrada");
+} else {
+  console.log("Inteira");
+}`,
+    "Validar nota (&&)":
+`const nota = Number(prompt("Nota?"));
+
+if (nota >= 0 && nota <= 10) {
+  console.log("Nota válida");
+} else {
+  console.log("Nota inválida!");
+}`,
+    "Teste de mesa com decisão":
+`let nota1 = 8;                   // 1
+let nota2 = 5;                   // 2
+let media = (nota1 + nota2) / 2; // 3
+if (media >= 7) {                // 4
+  console.log("Aprovado");       // 5
+} else {
+  console.log("Recuperação");    // 6
+}`,
+    "A2 · Mão na massa 1 · preveja e confira":
+`// Escreva no caderno se cada linha dá true ou false. Depois execute.
+console.log(10 > 7);
+console.log(3 >= 5);
+console.log("SENAI" === "senai");
+console.log(4 + 4 === 8);
+`,
+    "🎯 A2 · Missão 1.3 · idade >= 18": {
+      enunciado: "Crie let idade = 16; e mostre o resultado da comparação idade >= 18.",
+      testes: [
+        { entradas: [], esperado: ["false"] }
+      ],
+      exige: [["idade >= 18", "Mostre a comparação idade >= 18."]],
+      proibe: [["console.log(false", "Não escreva false pronto: mostre a comparação."]],
+      codigo: `// A2 · Missão 1.3 · idade >= 18
+// Crie let idade = 16; e mostre o resultado da comparação idade >= 18.
+
+`
+    },
+    "🎯 A2 · Missão 1.4 · maior que 100?": {
+      enunciado: "Peça um número com prompt e mostre se ele é maior que 100 (aparece true ou false).",
+      testes: [
+        { entradas: ["150"], esperado: ["true"] },
+        { entradas: ["50"], esperado: ["false"] },
+        { entradas: ["100"], esperado: ["false"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A2 · Missão 1.4 · maior que 100?
+// Peça um número com prompt e mostre se ele é maior que 100 (aparece true
+// ou false).
+
+`
+    },
+    "🎯 A2 · Missão 2.1 · pode tirar a CNH?": {
+      enunciado: "Peça a idade. Se for 18 ou mais, mostre Pode tirar a CNH; senão, mostre Ainda não pode.",
+      testes: [
+        { entradas: ["18"], esperado: ["Pode tirar a CNH"] },
+        { entradas: ["17"], esperado: ["Ainda não pode"] },
+        { entradas: ["30"], esperado: ["Pode tirar a CNH"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["if", "Use if / else."]],
+      codigo: `// A2 · Missão 2.1 · pode tirar a CNH?
+// Peça a idade. Se for 18 ou mais, mostre Pode tirar a CNH; senão, mostre
+// Ainda não pode.
+
+`
+    },
+    "🎯 A2 · Missão 2.2 · par ou ímpar": {
+      enunciado: "Peça um número e mostre par ou ímpar (tudo minúsculo). Use o operador %.",
+      testes: [
+        { entradas: ["4"], esperado: ["par"] },
+        { entradas: ["7"], esperado: ["ímpar"] },
+        { entradas: ["0"], esperado: ["par"] }
+      ],
+      exige: [["%", "Use o resto da divisão: n % 2."]],
+      codigo: `// A2 · Missão 2.2 · par ou ímpar
+// Peça um número e mostre par ou ímpar (tudo minúsculo). Use o operador %.
+
+`
+    },
+    "🎯 A2 · Missão 2.3 · o maior de dois": {
+      enunciado: "Peça dois números e mostre o maior assim: Maior: 9. Atenção: sem Number(), o \"10\" fica menor que o \"2\" (comparação de texto)!",
+      testes: [
+        { entradas: ["3", "9"], esperado: ["Maior: 9"] },
+        { entradas: ["10", "2"], esperado: ["Maior: 10"] },
+        { entradas: ["-5", "-8"], esperado: ["Maior: -5"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A2 · Missão 2.3 · o maior de dois
+// Peça dois números e mostre o maior assim: Maior: 9. Atenção: sem
+// Number(), o "10" fica menor que o "2" (comparação de texto)!
+
+`
+    },
+    "🎯 A2 · Missão 2.4 · senha": {
+      enunciado: "Peça uma senha: se for senai2026, mostre Acesso liberado; senão, Senha incorreta.",
+      testes: [
+        { entradas: ["senai2026"], esperado: ["Acesso liberado"] },
+        { entradas: ["SENAI2026"], esperado: ["Senha incorreta"] },
+        { entradas: ["123"], esperado: ["Senha incorreta"] }
+      ],
+      proibe: [["Number(", "Senha é texto: não use Number()."]],
+      codigo: `// A2 · Missão 2.4 · senha
+// Peça uma senha: se for senai2026, mostre Acesso liberado; senão, Senha
+// incorreta.
+
+`
+    },
+    "🎯 A2 · Missão 3.1 · classificar a nota": {
+      enunciado: "Peça a nota: 7 ou mais mostra Aprovado; 5 ou mais, Recuperação; senão, Reprovado. Use else if.",
+      testes: [
+        { entradas: ["8"], esperado: ["Aprovado"] },
+        { entradas: ["7"], esperado: ["Aprovado"] },
+        { entradas: ["5"], esperado: ["Recuperação"] },
+        { entradas: ["4.9"], esperado: ["Reprovado"] }
+      ],
+      exige: [["else if", "Use else if para o caminho do meio."]],
+      codigo: `// A2 · Missão 3.1 · classificar a nota
+// Peça a nota: 7 ou mais mostra Aprovado; 5 ou mais, Recuperação; senão,
+// Reprovado. Use else if.
+
+`
+    },
+    "🎯 A2 · Missão 3.2 · nota inválida": {
+      enunciado: "Melhore a 3.1: antes de classificar, mostre Nota inválida se a nota for menor que 0 OU maior que 10.",
+      testes: [
+        { entradas: ["11"], esperado: ["Nota inválida"] },
+        { entradas: ["-1"], esperado: ["Nota inválida"] },
+        { entradas: ["10"], esperado: ["Aprovado"] },
+        { entradas: ["6"], esperado: ["Recuperação"] },
+        { entradas: ["0"], esperado: ["Reprovado"] }
+      ],
+      exige: [["||", "Use || (OU) para juntar as duas condições de nota inválida."]],
+      codigo: `// A2 · Missão 3.2 · nota inválida
+// Melhore a 3.1: antes de classificar, mostre Nota inválida se a nota for
+// menor que 0 OU maior que 10.
+
+`
+    },
+    "🎯 A2 · Missão 3.3 · meia-entrada": {
+      enunciado: "Peça a idade e depois se é estudante (sim/não). Menor de 18 OU estudante paga Meia-entrada; senão, Inteira.",
+      testes: [
+        { entradas: ["15", "não"], esperado: ["Meia-entrada"] },
+        { entradas: ["20", "sim"], esperado: ["Meia-entrada"] },
+        { entradas: ["20", "não"], esperado: ["Inteira"] },
+        { entradas: ["18", "não"], esperado: ["Inteira"] }
+      ],
+      exige: [["||", "Use || (OU)."]],
+      codigo: `// A2 · Missão 3.3 · meia-entrada
+// Peça a idade e depois se é estudante (sim/não). Menor de 18 OU estudante
+// paga Meia-entrada; senão, Inteira.
+
+`
+    },
+    "🎯 A2 · Missão 3.4 · clima do Recife": {
+      enunciado: "Peça a temperatura: abaixo de 24 mostra Frio; de 24 a 30, Agradável (use &&); acima de 30, Calor.",
+      testes: [
+        { entradas: ["20"], esperado: ["Frio"] },
+        { entradas: ["24"], esperado: ["Agradável"] },
+        { entradas: ["30"], esperado: ["Agradável"] },
+        { entradas: ["31"], esperado: ["Calor"] }
+      ],
+      exige: [["&&", "Use && para a faixa de 24 a 30."]],
+      codigo: `// A2 · Missão 3.4 · clima do Recife
+// Peça a temperatura: abaixo de 24 mostra Frio; de 24 a 30, Agradável (use
+// &&); acima de 30, Calor.
+
+`
+    },
+    "🏆 A2 · Desafio: Cantina 2.0": {
+      enunciado: "Pergunte lanche, preço e quantidade. Total de R$ 20 ou mais ganha 10% de desconto (mostre Desconto de 10% aplicado!). Mostre o total, pergunte quanto o cliente pagou e mostre o troco ou quanto falta. Valores com toFixed(2).",
+      testes: [
+        { entradas: ["coxinha", "5", "4", "15"], esperado: ["Desconto de 10% aplicado!", "Total: R$ 18.00", "Valor insuficiente. Faltam R$ 3.00"] },
+        { entradas: ["suco", "3", "2", "10"], esperado: ["Total: R$ 6.00", "Troco: R$ 4.00"] },
+        { entradas: ["pastel", "10", "2", "18"], esperado: ["Desconto de 10% aplicado!", "Total: R$ 18.00", "Troco: R$ 0.00"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["let total", "O total precisa ser let: ele muda com o desconto."]],
+      codigo: `// Cantina 2.0
+// Nome: ____________  Turma: ______
+
+// ENTRADA: lanche, preço e quantidade
+
+
+// PROCESSAMENTO: calcule o total (use let, ele pode mudar!)
+
+
+// REGRA 1: SE o total for 20 ou mais, desconto de 10%
+
+
+// SAÍDA: mostre o total
+
+
+// REGRA 2: pergunte quanto o cliente pagou
+
+
+// REGRAS 3 e 4: SE pagou o suficiente, mostre o troco
+//               SENÃO, mostre quanto falta
+
+`
+    },
+    "🏆 A2 · Desafio: Cantina 2.0 + bônus (aluno)": {
+      enunciado: "Bônus: depois da quantidade, pergunte se é aluno do SENAI (sim/não). Aluno ganha o desconto mesmo abaixo de R$ 20 (use ||). Ordem dos prompts: lanche, preço, quantidade, aluno, valor pago.",
+      testes: [
+        { entradas: ["suco", "3", "2", "sim", "10"], esperado: ["Desconto de 10% aplicado!", "Total: R$ 5.40", "Troco: R$ 4.60"] },
+        { entradas: ["coxinha", "5", "4", "não", "15"], esperado: ["Desconto de 10% aplicado!", "Total: R$ 18.00", "Valor insuficiente. Faltam R$ 3.00"] },
+        { entradas: ["suco", "3", "2", "não", "10"], esperado: ["Total: R$ 6.00", "Troco: R$ 4.00"] }
+      ],
+      exige: [["||", "Use || para juntar as duas regras do desconto."]],
+      codigo: `// Bônus: cole aqui a sua Cantina 2.0 e acrescente a pergunta do aluno
+
+`
+    }
+  },
+  "Aula 3 · Condições compostas": {
+    "Relacionais viram boolean":
+`const idade = 16;
+const ehMaior = idade >= 18;
+
+console.log(ehMaior);
+console.log(typeof ehMaior);
+console.log(15 >= 15, 15 > 15);
+console.log("a" === "A");`,
+    "Pegadinha: comparação encadeada":
+`console.log(10 > 9 > 8);    // false!
+console.log(0 <= 15 <= 10); // true!
+
+// Jeito certo: use &&
+const nota = 15;
+console.log(nota >= 0 && nota <= 10); // false`,
+    "E (&&): pode dirigir":
+`const idade = Number(prompt("Idade?"));
+const temCNH = prompt("Tem CNH? (sim/não)");
+
+if (idade >= 18 && temCNH === "sim") {
+  console.log("Pode dirigir");
+} else {
+  console.log("Não pode dirigir");
+}`,
+    "Intervalos: faixa etária":
+`const idade = Number(prompt("Idade?"));
+
+if (idade >= 0 && idade <= 11) {
+  console.log("Criança");
+} else if (idade >= 12 && idade <= 17) {
+  console.log("Adolescente");
+} else {
+  console.log("Adulto");
+}`,
+    "OU (||): fim de semana":
+`const dia = prompt("Que dia é hoje?");
+
+if (dia === "sábado" || dia === "domingo") {
+  console.log("Folga!");
+} else {
+  console.log("Dia de aula");
+}`,
+    "Pegadinha do ||":
+`const dia = "terça";
+
+// ERRADO: "domingo" sozinho conta como verdadeiro
+if (dia === "sábado" || "domingo") {
+  console.log("folga (errado!)");
+}
+
+// CERTO: repita a comparação
+if (dia === "sábado" || dia === "domingo") {
+  console.log("folga");
+} else {
+  console.log("aula");
+}`,
+    "NÃO (!): carteirinha":
+`const resposta = prompt("Carteirinha? (sim/não)");
+const temCarteirinha = resposta === "sim";
+
+if (!temCarteirinha) {
+  console.log("Procure a secretaria");
+} else {
+  console.log("Entrada liberada");
+}`,
+    "Parênteses e precedência":
+`const aluno = false;
+const carteirinha = false;
+const autorizado = true;
+
+console.log(aluno && carteirinha || autorizado);   // true
+console.log(aluno && (carteirinha || autorizado)); // false`,
+    "Teste de mesa lógico":
+`const idade = 16;
+const estudante = "sim";
+const temIngresso = false;
+
+console.log(idade >= 18 || estudante === "sim");
+console.log(idade < 18 && temIngresso);
+console.log(!temIngresso);
+console.log((idade < 18 || estudante === "sim") && !temIngresso);`,
+    "Boletim: média e frequência":
+`const media = Number(prompt("Média?"));
+const freq = Number(prompt("Frequência (%)?"));
+
+if (freq < 75) {
+  console.log("Reprovado por falta");
+} else if (media >= 7) {
+  console.log("Aprovado");
+} else if (media >= 5 && media < 7) {
+  console.log("Recuperação");
+} else {
+  console.log("Reprovado por nota");
+}`,
+    "A3 · Mão na massa 1 · preveja e confira":
+`// Escreva a previsão no caderno antes de executar.
+console.log(15 >= 15);
+console.log(15 > 15);
+console.log("18" === 18);
+console.log(Number("18") === 18);
+`,
+    "🎯 A3 · Missão 1.3 · nota 6.9": {
+      enunciado: "Crie const nota = 6.9; e mostre se ela é maior ou igual a 7 (true ou false).",
+      testes: [
+        { entradas: [], esperado: ["false"] }
+      ],
+      exige: [["nota >= 7", "Mostre a comparação nota >= 7."]],
+      codigo: `// A3 · Missão 1.3 · nota 6.9
+// Crie const nota = 6.9; e mostre se ela é maior ou igual a 7 (true ou
+// false).
+
+`
+    },
+    "🎯 A3 · Missão 1.4 · ehMaior": {
+      enunciado: "Peça a idade, guarde const ehMaior = idade >= 18; e mostre ehMaior e depois typeof ehMaior.",
+      testes: [
+        { entradas: ["17"], esperado: ["false", "boolean"] },
+        { entradas: ["18"], esperado: ["true", "boolean"] }
+      ],
+      exige: [["const ehMaior", "Guarde a comparação em const ehMaior."], ["typeof", "Mostre o typeof ehMaior."]],
+      codigo: `// A3 · Missão 1.4 · ehMaior
+// Peça a idade, guarde const ehMaior = idade >= 18; e mostre ehMaior e
+// depois typeof ehMaior.
+
+`
+    },
+    "🎯 A3 · Missão 2.1 · pode dirigir (&&)": {
+      enunciado: "Peça a idade e depois se tem CNH (sim/não). Mostre Pode dirigir se tiver 18 ou mais E CNH; senão, Não pode dirigir.",
+      testes: [
+        { entradas: ["20", "sim"], esperado: ["Pode dirigir"] },
+        { entradas: ["20", "não"], esperado: ["Não pode dirigir"] },
+        { entradas: ["16", "sim"], esperado: ["Não pode dirigir"] },
+        { entradas: ["18", "sim"], esperado: ["Pode dirigir"] }
+      ],
+      exige: [["&&", "Use && (E)."]],
+      codigo: `// A3 · Missão 2.1 · pode dirigir (&&)
+// Peça a idade e depois se tem CNH (sim/não). Mostre Pode dirigir se tiver
+// 18 ou mais E CNH; senão, Não pode dirigir.
+
+`
+    },
+    "🎯 A3 · Missão 2.2 · folga (||)": {
+      enunciado: "Peça o dia (minúsculo, com acento). Mostre Folga! se for sábado OU domingo; senão, Dia de aula. Repare no teste com Sábado maiúsculo!",
+      testes: [
+        { entradas: ["sábado"], esperado: ["Folga!"] },
+        { entradas: ["domingo"], esperado: ["Folga!"] },
+        { entradas: ["segunda"], esperado: ["Dia de aula"] },
+        { entradas: ["Sábado"], esperado: ["Dia de aula"] }
+      ],
+      exige: [["||", "Use || (OU), repetindo a comparação dos dois lados."]],
+      codigo: `// A3 · Missão 2.2 · folga (||)
+// Peça o dia (minúsculo, com acento). Mostre Folga! se for sábado OU
+// domingo; senão, Dia de aula. Repare no teste com Sábado maiúsculo!
+
+`
+    },
+    "🎯 A3 · Missão 2.3 · faixa etária": {
+      enunciado: "Peça a idade: de 0 a 11 mostra Criança; de 12 a 17, Adolescente; 18 ou mais, Adulto. Use && nos intervalos.",
+      testes: [
+        { entradas: ["5"], esperado: ["Criança"] },
+        { entradas: ["11"], esperado: ["Criança"] },
+        { entradas: ["12"], esperado: ["Adolescente"] },
+        { entradas: ["17"], esperado: ["Adolescente"] },
+        { entradas: ["18"], esperado: ["Adulto"] }
+      ],
+      exige: [["&&", "Use && para os intervalos."]],
+      codigo: `// A3 · Missão 2.3 · faixa etária
+// Peça a idade: de 0 a 11 mostra Criança; de 12 a 17, Adolescente; 18 ou
+// mais, Adulto. Use && nos intervalos.
+
+`
+    },
+    "🎯 A3 · Missão 2.4 · carteirinha (!)": {
+      enunciado: "Pergunte se tem carteirinha (sim/não), guarde const temCarteirinha = resposta === \"sim\"; e use !temCarteirinha para mostrar Procure a secretaria. Quem tem vê Entrada liberada.",
+      testes: [
+        { entradas: ["não"], esperado: ["Procure a secretaria"] },
+        { entradas: ["sim"], esperado: ["Entrada liberada"] }
+      ],
+      exige: [["!temCarteirinha", "Use !temCarteirinha no if."]],
+      codigo: `// A3 · Missão 2.4 · carteirinha (!)
+// Pergunte se tem carteirinha (sim/não), guarde const temCarteirinha =
+// resposta === "sim"; e use !temCarteirinha para mostrar Procure a
+// secretaria. Quem tem vê Entrada liberada.
+
+`
+    },
+    "🎯 A3 · Missão 3.1 · laboratório": {
+      enunciado: "Pergunte: Você é aluno ou professor? e depois Tem carteirinha? (sim/não). Entrada liberada se for (aluno E tiver carteirinha) OU professor; senão, Entrada negada.",
+      testes: [
+        { entradas: ["aluno", "sim"], esperado: ["Entrada liberada"] },
+        { entradas: ["aluno", "não"], esperado: ["Entrada negada"] },
+        { entradas: ["professor", "não"], esperado: ["Entrada liberada"] },
+        { entradas: ["visitante", "sim"], esperado: ["Entrada negada"] }
+      ],
+      exige: [["&&", "Use && para aluno E carteirinha."], ["||", "Use || para o professor."]],
+      codigo: `// A3 · Missão 3.1 · laboratório
+// Pergunte: Você é aluno ou professor? e depois Tem carteirinha?
+// (sim/não). Entrada liberada se for (aluno E tiver carteirinha) OU
+// professor; senão, Entrada negada.
+
+`
+    },
+    "🎯 A3 · Missão 3.2 · frete grátis": {
+      enunciado: "Pergunte o valor da compra e se é cliente VIP (sim/não). Frete grátis se a compra for de 100 ou mais OU (VIP E compra de 50 ou mais); senão, Frete pago.",
+      testes: [
+        { entradas: ["120", "não"], esperado: ["Frete grátis"] },
+        { entradas: ["100", "não"], esperado: ["Frete grátis"] },
+        { entradas: ["60", "sim"], esperado: ["Frete grátis"] },
+        { entradas: ["60", "não"], esperado: ["Frete pago"] },
+        { entradas: ["40", "sim"], esperado: ["Frete pago"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["||", "Use ||."], ["&&", "Use && dentro dos parênteses."]],
+      codigo: `// A3 · Missão 3.2 · frete grátis
+// Pergunte o valor da compra e se é cliente VIP (sim/não). Frete grátis se
+// a compra for de 100 ou mais OU (VIP E compra de 50 ou mais); senão,
+// Frete pago.
+
+`
+    },
+    "🎯 A3 · Missão 3.3 · nota inválida com !": {
+      enunciado: "Peça a nota e mostre Nota inválida ou Nota válida usando ! e && (sem ||). Inválida é !(nota >= 0 && nota <= 10).",
+      testes: [
+        { entradas: ["11"], esperado: ["Nota inválida"] },
+        { entradas: ["-1"], esperado: ["Nota inválida"] },
+        { entradas: ["0"], esperado: ["Nota válida"] },
+        { entradas: ["10"], esperado: ["Nota válida"] }
+      ],
+      exige: [["!(", "Use ! antes dos parênteses: !(nota >= 0 && nota <= 10)."]],
+      proibe: [["||", "Nesta missão é sem ||: use ! e &&."]],
+      codigo: `// A3 · Missão 3.3 · nota inválida com !
+// Peça a nota e mostre Nota inválida ou Nota válida usando ! e && (sem
+// ||). Inválida é !(nota >= 0 && nota <= 10).
+
+`
+    },
+    "🎯 A3 · Missão 3.4 · cinema": {
+      enunciado: "Pergunte o dia, se é estudante (sim/não) e a idade, nessa ordem. Meia-entrada na terça OU para estudante menor de 25; senão, Inteira.",
+      testes: [
+        { entradas: ["terça", "não", "40"], esperado: ["Meia-entrada"] },
+        { entradas: ["sexta", "sim", "20"], esperado: ["Meia-entrada"] },
+        { entradas: ["sexta", "sim", "25"], esperado: ["Inteira"] },
+        { entradas: ["sexta", "não", "15"], esperado: ["Inteira"] }
+      ],
+      exige: [["||", "Use ||."], ["&&", "Use && para estudante E idade."]],
+      codigo: `// A3 · Missão 3.4 · cinema
+// Pergunte o dia, se é estudante (sim/não) e a idade, nessa ordem. Meia-
+// entrada na terça OU para estudante menor de 25; senão, Inteira.
+
+`
+    },
+    "🏆 A3 · Desafio: Boletim inteligente": {
+      enunciado: "Leia nota 1, nota 2 e frequência (%). Dado fora de 0–10 (notas) ou 0–100 (frequência): Dados inválidos. Senão mostre a média e: frequência abaixo de 75 Reprovado por falta; média 7 ou mais Aprovado; de 5 a 6,9 Recuperação; senão Reprovado por nota.",
+      testes: [
+        { entradas: ["9", "10", "70"], esperado: ["Média: 9.5", "Reprovado por falta"] },
+        { entradas: ["6", "5", "80"], esperado: ["Média: 5.5", "Recuperação"] },
+        { entradas: ["3", "4", "90"], esperado: ["Média: 3.5", "Reprovado por nota"] },
+        { entradas: ["8", "7", "75"], esperado: ["Média: 7.5", "Aprovado"] },
+        { entradas: ["11", "5", "80"], esperado: ["Dados inválidos"] },
+        { entradas: ["8", "7", "101"], esperado: ["Dados inválidos"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["||", "Valide os dados com ||."]],
+      codigo: `// Boletim inteligente
+// Nome: ____________  Turma: ______
+
+// ENTRADA: nota 1, nota 2 e frequência (%)
+
+
+// VALIDAR: nota fora de 0 a 10 OU frequência fora de 0 a 100
+//          -> "Dados inválidos"
+
+
+// SENÃO:
+//   calcule e mostre a média
+//   frequência abaixo de 75 -> "Reprovado por falta"
+//   média 7 ou mais         -> "Aprovado"
+//   média de 5 a 6,9        -> "Recuperação"
+//   senão                   -> "Reprovado por nota"
+
+
+// BÔNUS: média 9 ou mais E 100% de frequência -> "Menção honrosa!"
+
+`
+    },
+    "🏆 A3 · Desafio: Boletim + bônus (menção honrosa)": {
+      enunciado: "Bônus: depois da situação, mostre Menção honrosa! para quem tiver média 9 ou mais E 100% de frequência.",
+      testes: [
+        { entradas: ["9", "10", "100"], esperado: ["Média: 9.5", "Aprovado", "Menção honrosa!"] },
+        { entradas: ["9", "10", "70"], esperado: ["Média: 9.5", "Reprovado por falta"] },
+        { entradas: ["8", "7", "100"], esperado: ["Média: 7.5", "Aprovado"] },
+        { entradas: ["11", "5", "80"], esperado: ["Dados inválidos"] }
+      ],
+      exige: [["&&", "Use && para média E frequência."]],
+      codigo: `// Bônus: cole aqui o seu Boletim inteligente e acrescente a menção honrosa
+
+`
+    }
+  },
+  "Aula 4 · Repetição": {
+    "Contador e atalhos":
+`let x = 10;
+x++;      // 11
+console.log(x);
+x--;      // 10
+x += 5;   // 15
+console.log(x);
+x *= 2;   // 30
+console.log(x);`,
+    "while: contar de 1 a 5":
+`let i = 1;            // 1. início
+
+while (i <= 5) {      // 2. condição
+  console.log(i);
+  i++;                // 3. atualização
+}
+
+console.log("Fim!");`,
+    "while: senha até acertar":
+`let senha = prompt("Senha?");
+
+while (senha !== "senai2026") {
+  console.log("Senha incorreta!");
+  senha = prompt("Tente de novo:");
+}
+
+console.log("Acesso liberado");`,
+    "Loop infinito (o laboratório interrompe)":
+`// Falta o i++ dentro do laço!
+let i = 1;
+while (i <= 5) {
+  console.log(i);
+}`,
+    "for: tabuada do 7":
+`for (let i = 1; i <= 10; i++) {
+  const r = 7 * i;
+  console.log(\`7 x \${i} = \${r}\`);
+}`,
+    "for: contagem regressiva":
+`for (let i = 5; i >= 1; i--) {
+  console.log(i);
+}
+console.log("Decolar!");`,
+    "for: só os pares":
+`for (let i = 0; i <= 10; i += 2) {
+  console.log(i);
+}`,
+    "Acumulador: soma de 1 a 100":
+`let soma = 0;     // acumulador começa em 0
+
+for (let i = 1; i <= 100; i++) {
+  soma += i;      // soma = soma + i
+}
+
+console.log(soma);`,
+    "if dentro do for: contar pares":
+`let pares = 0;
+
+for (let i = 1; i <= 20; i++) {
+  if (i % 2 === 0) {
+    pares++;
+  }
+}
+
+console.log(\`Pares: \${pares}\`);`,
+    "Média de 5 notas":
+`let soma = 0;
+let aprovados = 0;
+
+for (let i = 1; i <= 5; i++) {
+  const nota = Number(prompt(\`Nota \${i}?\`));
+  soma += nota;
+  if (nota >= 7) {
+    aprovados++;
+  }
+}
+
+console.log(\`Média: \${soma / 5}\`);
+console.log(\`Aprovados: \${aprovados}\`);`,
+    "Teste de mesa com laço":
+`let soma = 0;
+
+for (let i = 1; i <= 4; i++) {
+  soma = soma + i;
+}
+
+console.log(soma);`,
+    "🎯 A4 · Missão 1.1 · de 1 a 10 com while": {
+      enunciado: "Mostre os números de 1 a 10 usando while.",
+      testes: [
+        { entradas: [], esperado: ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"] }
+      ],
+      exige: [["while", "Use while."]],
+      proibe: [["for (", "Nesta missão é com while, não com for."]],
+      codigo: `// A4 · Missão 1.1 · de 1 a 10 com while
+// Mostre os números de 1 a 10 usando while.
+
+`
+    },
+    "🎯 A4 · Missão 1.2 · contagem regressiva": {
+      enunciado: "Faça uma contagem regressiva de 10 a 0 com while e depois mostre Decolar!",
+      testes: [
+        { entradas: [], esperado: ["10", "9", "8", "7", "6", "5", "4", "3", "2", "1", "0", "Decolar!"] }
+      ],
+      exige: [["while", "Use while."], ["--", "Use i-- para descer."]],
+      proibe: [["for (", "Nesta missão é com while, não com for."]],
+      codigo: `// A4 · Missão 1.2 · contagem regressiva
+// Faça uma contagem regressiva de 10 a 0 com while e depois mostre
+// Decolar!
+
+`
+    },
+    "🎯 A4 · Missão 1.3 · senha até acertar": {
+      enunciado: "Peça a senha até o usuário acertar senai2026. A cada erro mostre Senha incorreta!; no fim, Acesso liberado.",
+      testes: [
+        { entradas: ["123", "abc", "senai2026"], esperado: ["Senha incorreta!", "Senha incorreta!", "Acesso liberado"] },
+        { entradas: ["senai2026"], esperado: ["Acesso liberado"] }
+      ],
+      exige: [["while", "Use while."]],
+      codigo: `// A4 · Missão 1.3 · senha até acertar
+// Peça a senha até o usuário acertar senai2026. A cada erro mostre Senha
+// incorreta!; no fim, Acesso liberado.
+
+`
+    },
+    "🎯 A4 · Missão 1.4 · números até o 0": {
+      enunciado: "Peça números até o usuário digitar 0. Mostre cada número digitado (o 0 não aparece). Sem Number(), o \"0\" nunca fica igual a 0!",
+      testes: [
+        { entradas: ["5", "8", "3", "0"], esperado: ["5", "8", "3"] },
+        { entradas: ["0"], esperado: [] }
+      ],
+      exige: [["while", "Use while."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A4 · Missão 1.4 · números até o 0
+// Peça números até o usuário digitar 0. Mostre cada número digitado (o 0
+// não aparece). Sem Number(), o "0" nunca fica igual a 0!
+
+`
+    },
+    "🎯 A4 · Missão 2.1 · tabuada do 9": {
+      enunciado: "Mostre a tabuada do 9, de 9 x 1 até 9 x 10, usando for.",
+      testes: [
+        { entradas: [], esperado: ["9 x 1 = 9", "9 x 2 = 18", "9 x 3 = 27", "9 x 4 = 36", "9 x 5 = 45", "9 x 6 = 54", "9 x 7 = 63", "9 x 8 = 72", "9 x 9 = 81", "9 x 10 = 90"] }
+      ],
+      exige: [["for", "Use for."]],
+      codigo: `// A4 · Missão 2.1 · tabuada do 9
+// Mostre a tabuada do 9, de 9 x 1 até 9 x 10, usando for.
+
+`
+    },
+    "🎯 A4 · Missão 2.2 · pares de 0 a 20": {
+      enunciado: "Mostre os números pares de 0 a 20 usando o passo do for (i += 2).",
+      testes: [
+        { entradas: [], esperado: ["0", "2", "4", "6", "8", "10", "12", "14", "16", "18", "20"] }
+      ],
+      exige: [["for", "Use for."]],
+      proibe: [["%", "Use o passo do for (i += 2), sem %."]],
+      codigo: `// A4 · Missão 2.2 · pares de 0 a 20
+// Mostre os números pares de 0 a 20 usando o passo do for (i += 2).
+
+`
+    },
+    "🎯 A4 · Missão 2.3 · de N até 1": {
+      enunciado: "Peça um número N e mostre a contagem de N até 1 usando for.",
+      testes: [
+        { entradas: ["5"], esperado: ["5", "4", "3", "2", "1"] },
+        { entradas: ["3"], esperado: ["3", "2", "1"] }
+      ],
+      exige: [["for", "Use for."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A4 · Missão 2.3 · de N até 1
+// Peça um número N e mostre a contagem de N até 1 usando for.
+
+`
+    },
+    "🎯 A4 · Missão 2.4 · tabuada de qualquer número": {
+      enunciado: "Peça um número e mostre a tabuada dele, de 1 a 10, no formato 7 x 1 = 7.",
+      testes: [
+        { entradas: ["7"], esperado: ["7 x 1 = 7", "7 x 2 = 14", "7 x 3 = 21", "7 x 4 = 28", "7 x 5 = 35", "7 x 6 = 42", "7 x 7 = 49", "7 x 8 = 56", "7 x 9 = 63", "7 x 10 = 70"] },
+        { entradas: ["3"], esperado: ["3 x 1 = 3", "3 x 2 = 6", "3 x 3 = 9", "3 x 4 = 12", "3 x 5 = 15", "3 x 6 = 18", "3 x 7 = 21", "3 x 8 = 24", "3 x 9 = 27", "3 x 10 = 30"] }
+      ],
+      exige: [["for", "Use for."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A4 · Missão 2.4 · tabuada de qualquer número
+// Peça um número e mostre a tabuada dele, de 1 a 10, no formato 7 x 1 = 7.
+
+`
+    },
+    "🎯 A4 · Missão 3.1 · soma de 1 a 100": {
+      enunciado: "Mostre a soma de 1 a 100 usando um acumulador.",
+      testes: [
+        { entradas: [], esperado: ["5050"] }
+      ],
+      proibe: [["5050", "Não escreva o 5050 pronto: some com o laço."]],
+      codigo: `// A4 · Missão 3.1 · soma de 1 a 100
+// Mostre a soma de 1 a 100 usando um acumulador.
+
+`
+    },
+    "🎯 A4 · Missão 3.2 · média de 5 notas": {
+      enunciado: "Leia 5 notas com prompt dentro do for e mostre a média assim: Média: 8",
+      testes: [
+        { entradas: ["10", "8", "6", "9", "7"], esperado: ["Média: 8"] },
+        { entradas: ["5", "5", "5", "5", "10"], esperado: ["Média: 6"] }
+      ],
+      exige: [["for", "Use for."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A4 · Missão 3.2 · média de 5 notas
+// Leia 5 notas com prompt dentro do for e mostre a média assim: Média: 8
+
+`
+    },
+    "🎯 A4 · Missão 3.3 · múltiplos de 3": {
+      enunciado: "Conte quantos números de 1 a 50 são múltiplos de 3 e mostre assim: Múltiplos de 3: 16",
+      testes: [
+        { entradas: [], esperado: ["Múltiplos de 3: 16"] }
+      ],
+      exige: [["% 3 === 0", "Múltiplo de 3: i % 3 === 0."]],
+      proibe: [[": 16", "Não escreva o 16 pronto: conte com o laço."]],
+      codigo: `// A4 · Missão 3.3 · múltiplos de 3
+// Conte quantos números de 1 a 50 são múltiplos de 3 e mostre assim:
+// Múltiplos de 3: 16
+
+`
+    },
+    "🎯 A4 · Missão 3.4 · maiores de idade": {
+      enunciado: "Leia 5 idades (prompt dentro do for) e mostre quantas pessoas são maiores de idade: Maiores de idade: 3",
+      testes: [
+        { entradas: ["15", "18", "20", "12", "30"], esperado: ["Maiores de idade: 3"] },
+        { entradas: ["10", "11", "12", "13", "14"], esperado: ["Maiores de idade: 0"] }
+      ],
+      exige: [["for", "Use for."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// A4 · Missão 3.4 · maiores de idade
+// Leia 5 idades (prompt dentro do for) e mostre quantas pessoas são
+// maiores de idade: Maiores de idade: 3
+
+`
+    },
+    "🏆 A4 · Desafio: Cantina 3.0": {
+      enunciado: "Pergunte quantos pedidos serão registrados. Para cada pedido, pergunte o preço e depois a quantidade. Pedido de R$ 20 ou mais ganha 10%. No fim, mostre faturamento, pedidos com desconto e ticket médio (toFixed(2)).",
+      testes: [
+        { entradas: ["3", "5", "4", "4.5", "2", "6", "5"], esperado: ["Faturamento: R$ 54.00", "Pedidos com desconto: 2", "Ticket médio: R$ 18.00"] },
+        { entradas: ["2", "10", "1", "5", "5"], esperado: ["Faturamento: R$ 32.50", "Pedidos com desconto: 1", "Ticket médio: R$ 16.25"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["for", "Use um laço for para ler os pedidos."]],
+      codigo: `// Cantina 3.0 - o caixa do dia
+// Nome: ____________  Turma: ______
+
+// ENTRADA: quantos pedidos serão registrados?
+
+
+// Comece o faturamento e o contador de descontos em 0
+
+
+// LAÇO: para cada pedido, leia o preço e a quantidade
+
+
+//   DECISÃO: pedido de R$ 20 ou mais ganha 10% de desconto
+
+
+//   ACUMULE o faturamento
+
+
+// SAÍDA: faturamento, pedidos com desconto e ticket médio
+
+`
+    },
+    "🏆 A4 · Desafio: Cantina 3.0 + bônus (while)": {
+      enunciado: "Bônus: sem perguntar quantos pedidos. Leia o preço; se for 0, encerre. Senão leia a quantidade e repita. Conte os pedidos para calcular o ticket médio.",
+      testes: [
+        { entradas: ["5", "4", "4.5", "2", "6", "5", "0"], esperado: ["Faturamento: R$ 54.00", "Pedidos com desconto: 2", "Ticket médio: R$ 18.00"] },
+        { entradas: ["10", "1", "0"], esperado: ["Faturamento: R$ 10.00", "Pedidos com desconto: 0", "Ticket médio: R$ 10.00"] }
+      ],
+      exige: [["while", "Use while e pare quando o preço for 0."]],
+      codigo: `// Bônus: Cantina 3.0 com while
+// Leia o preço; enquanto ele for diferente de 0, leia a quantidade,
+// calcule, acumule e leia o próximo preço.
+
+`
+    }
+  },
+  "Reforço · Fundamentos": {
+    "Exemplo: a variável por dentro":
+`let pontos = 10;     // criar (declarar)
+console.log(pontos); // usar
+pontos = 25;         // mudar: sem o let!
+console.log(pontos);`,
+    "Exemplo: nomes que funcionam e que dão erro":
+`let nomeAluno = "Ana";   // ✓ camelCase
+let _total = 0;          // ✓ começa com _
+let $preco = 4.5;        // ✓ começa com $
+console.log(nomeAluno, _total, $preco);
+
+// Tire as barras (//) de UMA linha por vez e execute para ver o erro:
+// let 2nota = 8;
+// let nome aluno = "Bia";
+// let idade-aluno = 15;
+// let let = 1;`,
+    "Exemplo: let e const":
+`let xp = 0;
+xp = xp + 50;          // ✓ let pode mudar
+console.log(xp);
+
+const nome = "Ana";
+console.log(nome);
+// nome = "Bia";       // tire as barras: const não muda!`,
+    "Exemplo: tipos e typeof":
+`const nick = "AnaDev";
+const xp = 750.5;
+const online = true;
+let premio;
+
+console.log(typeof nick);
+console.log(typeof xp);
+console.log(typeof online);
+console.log(typeof premio);
+console.log(typeof "7", typeof 7);`,
+    "Exemplo: pegadinhas de tipo":
+`console.log("5" + 2);
+console.log("5" * 2);
+console.log(Number("5") + 2);
+console.log(Number("abc"));
+console.log(Number("4,50"));
+console.log(Number("4.50"));`,
+    "Exemplo: concatenação (+)":
+`const nome = "Ana";
+const turma = "DS-1A";
+
+console.log("Olá, " + nome + "!");
+console.log("Turma: " + turma);
+console.log("Olá," + nome);        // faltou o espaço!
+console.log("Nota: " + 7 + 1);     // pegadinha
+console.log("Nota: " + (7 + 1));   // parênteses primeiro`,
+    "Exemplo: interpolação (template string)":
+`const nome = "Ana";
+const idade = 16;
+
+console.log(\`Olá, \${nome}! Você tem \${idade} anos.\`);
+console.log(\`Em 2030 terá \${idade + 4}.\`);`,
+    "🎯 Missão 1.1 · escola e cidade": {
+      enunciado: "Crie a variável escola com \"SENAI\" e a variável cidade com \"Recife\". Mostre as duas, uma em cada linha.",
+      esperado: ["SENAI", "Recife"],
+      exige: [["escola", "Use uma variável chamada escola."], ["cidade", "Use uma variável chamada cidade."]],
+      codigo: `// Missão 1.1
+// Crie escola e cidade e mostre as duas
+
+`
+    },
+    "🎯 Missão 1.2 · idade pelo ano": {
+      enunciado: "Crie anoNascimento com 2010 e mostre 2026 - anoNascimento.",
+      esperado: ["16"],
+      exige: [["anoNascimento", "Use uma variável chamada anoNascimento (camelCase)."]],
+      codigo: `// Missão 1.2
+
+`
+    },
+    "🎯 Missão 1.3 · corrija os nomes": {
+      enunciado: "Este código tem dois nomes proibidos. Corrija os nomes (use nota2 e nomeAluno) para mostrar os dois valores.",
+      esperado: ["8", "Bia"],
+      exige: [["nota2", "Troque 2nota por nota2."], ["nomeAluno", "Troque nome aluno por nomeAluno."]],
+      codigo: `// Missão 1.3 · corrija os nomes
+let 2nota = 8;
+let nome aluno = "Bia";
+console.log(2nota);
+console.log(nome aluno);`
+    },
+    "🎯 Missão 1.4 · mudando o valor": {
+      enunciado: "Crie pontos com 10 e mostre. Depois mude para 25 (sem let) e mostre de novo.",
+      esperado: ["10", "25"],
+      exige: [["pontos", "Use uma variável chamada pontos."]],
+      codigo: `// Missão 1.4
+
+`
+    },
+    "🎯 Missão 2.1 · conserte o const": {
+      enunciado: "Este código dá erro. Conserte trocando só o que precisa, para mostrar 15.",
+      esperado: ["15"],
+      exige: [["let pontos", "pontos muda de valor: ele precisa ser let."]],
+      codigo: `// Missão 2.1 · conserte o programa
+const pontos = 0;
+pontos = pontos + 10;
+pontos = pontos + 5;
+console.log(pontos);`
+    },
+    "🎯 Missão 2.2 · vidas do jogo": {
+      enunciado: "Crie const VIDAS_MAX = 3 e let vidas = 3. Perca uma vida (vidas = vidas - 1) e mostre VIDAS_MAX e vidas.",
+      esperado: ["3", "2"],
+      exige: [["const VIDAS_MAX", "Crie a constante VIDAS_MAX com const."], ["let vidas", "Crie vidas com let (ela muda)."]],
+      codigo: `// Missão 2.2
+
+`
+    },
+    "🎯 Missão 2.3 · criada duas vezes": {
+      enunciado: "Este código dá erro. Conserte para mostrar 2.",
+      esperado: ["2"],
+      codigo: `// Missão 2.3 · conserte o programa
+let nivel = 1;
+let nivel = 2;
+console.log(nivel);`
+    },
+    "🎯 Missão 2.4 · let ou const?": {
+      enunciado: "nome vale \"Leo\" e não muda; xp começa em 100 e ganha 50. Mostre nome e xp.",
+      esperado: ["Leo", "150"],
+      exige: [["const nome", "nome não muda: use const."], ["let xp", "xp muda: use let."]],
+      codigo: `// Missão 2.4
+
+`
+    },
+    "🎯 Missão 3.1 · typeof de cada um": {
+      enunciado: "Crie lanche = \"coxinha\", preco = 4.5, pago = true e let troco; (sem valor). Mostre o typeof de cada um, nessa ordem.",
+      esperado: ["string", "number", "boolean", "undefined"],
+      exige: [["typeof", "Use typeof para descobrir o tipo."]],
+      codigo: `// Missão 3.1
+
+`
+    },
+    "🎯 Missão 3.2 · 78 ou 15?": {
+      enunciado: "Este código mostra 78. Corrija SÓ a 3ª linha para mostrar 15.",
+      esperado: ["15"],
+      exige: [["const n1 = \"7\"", "Não mude a 1ª linha."], ["const n2 = \"8\"", "Não mude a 2ª linha."], ["Number", "Use Number() para transformar texto em número."]],
+      codigo: `// Missão 3.2 · corrija só a 3ª linha
+const n1 = "7";
+const n2 = "8";
+const soma = n1 + n2;
+console.log(soma);`
+    },
+    "🎯 Missão 3.3 · texto ou número?": {
+      enunciado: "Mostre o tipo de \"2026\" (com aspas) e de 2026 (sem aspas).",
+      esperado: ["string", "number"],
+      exige: [["typeof", "Use typeof."]],
+      codigo: `// Missão 3.3
+
+`
+    },
+    "🎯 Missão 4.1 · concatenação": {
+      enunciado: "Com nome = \"Ana\" e turma = \"DS-1A\", use + para montar a frase.",
+      esperado: ["Olá, Ana! Sua turma é DS-1A."],
+      exige: [["+", "Use + para juntar os textos."]],
+      proibe: [["`", "Nesta missão, use + (sem crase)."]],
+      codigo: `// Missão 4.1
+const nome = "Ana";
+const turma = "DS-1A";
+
+`
+    },
+    "🎯 Missão 4.2 · interpolação": {
+      enunciado: "Com idade = 16 e anoAtual = 2026, use template string e uma conta dentro do ${ } para montar a frase.",
+      esperado: ["Ana tem 16 anos e em 2030 terá 20 anos."],
+      exige: [["${", "Use template string: `...${variavel}...`"], ["anoAtual", "Use a variável anoAtual na conta."]],
+      codigo: `// Missão 4.2
+const idade = 16;
+const anoAtual = 2026;
+
+`
+    },
+    "🎯 Missão 4.3 · sem nenhum +": {
+      enunciado: "Reescreva a última linha usando template string, sem nenhum +. A saída tem que continuar igual.",
+      esperado: ["Produto: Coxinha | Preço: R$ 4.5 | Qtd: 3"],
+      exige: [["${", "Use template string: `...${variavel}...`"]],
+      proibe: [["+", "Tire todos os + da linha."]],
+      codigo: `// Missão 4.3 · reescreva sem +
+const produto = "Coxinha";
+const preco = 4.5;
+const qtd = 3;
+console.log("Produto: " + produto + " | Preço: R$ " + preco + " | Qtd: " + qtd);`
+    },
+    "🎯 Missão 4.4 · total na frase": {
+      enunciado: "Mostre o total da compra (preco × qtd) dentro da frase, com a conta dentro do ${ }.",
+      esperado: ["Total: R$ 13.5"],
+      exige: [["${", "Use template string."], ["*", "Faça a conta preco * qtd."]],
+      codigo: `// Missão 4.4
+const preco = 4.5;
+const qtd = 3;
+
+`
+    },
+    "🏆 Desafio: Ficha do Jogador": {
+      enunciado: "Guarde os dados em variáveis (let ou const) e faça o console mostrar a ficha exatamente igual à saída esperada.",
+      esperado: ["=== FICHA DO JOGADOR ===", "Nome: Ana Souza (AnaDev)", "Idade: 16 anos | Turma: DS-1A", "Nível 3 | XP: 750/1000", "Faltam 250 XP para o nível 4", "Online: true"],
+      exige: [["${", "Use template string."], ["xpProximoNivel", "Crie a variável xpProximoNivel."]],
+      codigo: `// Desafio: Ficha do Jogador
+// Nome: ____________  Turma: ______
+
+// 1) Crie as variáveis (decida let ou const):
+//    nome "Ana Souza" · nick "AnaDev" · idade 16 · turma "DS-1A"
+//    nivel 3 · xp 750 · xpProximoNivel 1000 · online true
+
+
+// 2) Mostre a ficha com console.log e template string
+//    (as contas de XP e do próximo nível ficam dentro do \${ })
+
+`
+    },
+    "🏆 Desafio: Ficha do Jogador + bônus": {
+      enunciado: "Mesma ficha, com uma 7ª linha: Progresso: 75% (conta dentro do ${ }: xp / xpProximoNivel * 100).",
+      esperado: ["=== FICHA DO JOGADOR ===", "Nome: Ana Souza (AnaDev)", "Idade: 16 anos | Turma: DS-1A", "Nível 3 | XP: 750/1000", "Faltam 250 XP para o nível 4", "Online: true", "Progresso: 75%"],
+      exige: [["${", "Use template string."], ["/", "Calcule o progresso com xp / xpProximoNivel * 100."]],
+      codigo: `// Desafio bônus: cole aqui a sua Ficha do Jogador e acrescente a linha do progresso
+
+`
+    }
+  },
+  "Lista de Exercícios · Fundamentos": {
+    "Lista · Ex 1 · testar os nomes":
+`// Exercício 1: depois de classificar no caderno, teste UMA linha por vez.
+// Tire as barras (//) da linha, execute e veja se dá erro. Depois coloque as barras de volta.
+
+// let notaFinal = 9;
+// let 2turma = "B";
+// let nome-completo = "Ana";
+// let valor_total = 30;
+// let const = 5;
+// let idadeAluno = 16;
+// let media aluno = 7;
+// let $bonus = 50;
+
+console.log("Teste terminado sem erro!");`,
+    "🎯 Lista · Ex 2 · batize e mostre": {
+      enunciado: "Crie uma variável para cada informação (nome do curso, carga horária, preço da apostila, tem laboratório), com nomes em camelCase e sem acento, e mostre todas na ordem.",
+      esperado: ["Desenvolvimento de Sistemas", "90", "12.5", "true"],
+      exige: [["console.log", "Mostre cada valor com console.log."]],
+      proibe: [["ç", "Nada de ç no nome da variável (ex.: preco)."], ["á", "Nada de acento no nome da variável (ex.: cargaHoraria)."], ["\"true\"", "true sem aspas: é boolean, não texto."], ["\"90\"", "90 sem aspas: é número."]],
+      codigo: `// Exercício 2: batize e mostre
+// nome do curso: "Desenvolvimento de Sistemas"
+// carga horária da UC: 90
+// preço da apostila: 12.5
+// a escola tem laboratório? true
+
+`
+    },
+    "Lista · Ex 3 · let ou const (modelo)":
+`// Exercício 3: escreva a declaração de cada informação do jogo.
+// Escolha let (muda) ou const (não muda) e use camelCase.
+
+// A) Nome do jogador: "Rafa"
+// B) Pontuação na partida: 0
+// C) Quantidade de vidas: 3
+// D) Ano de lançamento do jogo: 2026
+// E) Valor de PI: 3.14
+// F) Música tocando agora: "Frevo Mulher"
+
+
+// Teste: tente mudar os valores que você colocou como const e veja o erro.`,
+    "🎯 Lista · Ex 4 · conserte o programa": {
+      enunciado: "Este programa tem 3 erros escondidos (um de nome, um de let/const e um de maiúscula/minúscula). Conserte um por vez até a saída bater.",
+      esperado: ["Rafa", "Vidas: 2"],
+      exige: [["nomeJogador", "Use o nome nomeJogador (sem espaço, em camelCase)."]],
+      proibe: [["const vidas", "vidas muda de valor: troque const por let."], ["Vidas)", "Vidas com V maiúsculo é outra variável."]],
+      codigo: `// Exercício 4: conserte o programa
+const vidas = 3;
+let Nome jogador = "Rafa";
+vidas = vidas - 1;
+console.log(nomeJogador);
+console.log("Vidas: " + Vidas);
+`
+    },
+    "Lista · Ex 5 · conferir typeof":
+`// Exercício 5: responda no caderno ANTES de executar. Depois confira.
+console.log(typeof 2026);      // A
+console.log(typeof "2026");    // B
+console.log(typeof false);     // C
+console.log(typeof "false");   // D
+console.log(typeof ("8" * 2)); // E
+let pedido;
+console.log(typeof pedido);    // F`,
+    "Lista · Ex 6 · conferir a saída":
+`// Exercício 6: responda no caderno ANTES de executar. Depois confira.
+console.log("3" + 3);           // A
+console.log("3" * 3);           // B
+console.log(3 + 3 + "3");       // C
+console.log("3" + 3 + 3);       // D
+console.log(Number("3") + 3);   // E
+console.log(Number("três") + 3); // F`,
+    "🎯 Lista · Ex 7 · comanda com +": {
+      enunciado: "Usando só o + (sem crase), mostre o pedido e o total. O total é a conta preco * qtd.",
+      esperado: ["Pedido: 2x Tapioca", "Total: R$ 14"],
+      exige: [["+", "Use o + para juntar os textos."], ["preco * qtd", "Calcule o total com preco * qtd."]],
+      proibe: [["`", "Neste exercício é só com +: nada de crase."], ["\"2x", "Use a variável qtd, não escreva o 2 no texto."], ["Tapioca\")", "Use a variável produto, não escreva Tapioca no texto."]],
+      codigo: `// Exercício 7: comanda da tapiocaria com +
+const produto = "Tapioca";
+const preco = 7;
+let qtd = 2;
+
+// escreva aqui os console.log
+`
+    },
+    "🎯 Lista · Ex 8 · troque o + pela crase": {
+      enunciado: "Reescreva a última linha com crase e ${ }, sem + para juntar textos. Depois acrescente a linha da idade daqui a 5 anos, com a conta dentro do ${ }.",
+      esperado: ["Eu sou Caio, tenho 15 anos e moro em Olinda.", "Daqui a 5 anos terei 20 anos."],
+      exige: [["${", "Use template string: `texto ${variavel}`."], ["idade + 5", "Faça a conta idade + 5 dentro do ${ }."]],
+      proibe: [["\" +", "Ainda tem + juntando textos: troque pela template string."], ["+ \"", "Ainda tem + juntando textos: troque pela template string."], ["` +", "Não junte template strings com +: escreva tudo numa só."]],
+      codigo: `// Exercício 8: troque o + pela template string
+const nome = "Caio";
+const idade = 15;
+const cidade = "Olinda";
+console.log("Eu sou " + nome + ", tenho " + idade + " anos e moro em " + cidade + ".");
+`
+    },
+    "🎯 Lista · Ex 9 · boletim": {
+      enunciado: "Crie a constante media (com parênteses!) e mostre o boletim com template string, fazendo as contas dentro do ${ }.",
+      esperado: ["Aluna: Bia", "Soma: 24", "Média: 8", "Faltam 2 pontos para tirar 10"],
+      exige: [["${", "Use template string em todas as linhas."], ["media", "Crie a constante media."], ["(nota1", "Use parênteses na média: (nota1 + nota2 + nota3) / 3."]],
+      codigo: `// Exercício 9: boletim com contas dentro do \${ }
+const aluna = "Bia";
+const nota1 = 6;
+const nota2 = 8;
+const nota3 = 10;
+
+// crie a constante media
+// e mostre o boletim
+`
+    },
+    "🏆 Lista · Ex 10 · Cupom da Cantina": {
+      enunciado: "Crie as variáveis (let ou const) e mostre o cupom exatamente igual à saída esperada, com as contas dentro do ${ }.",
+      esperado: ["=== CANTINA SENAI ===", "Cliente: Joana | Turma: DS-1A", "2x Coxinha: R$ 9", "1x Suco: R$ 3", "Total: R$ 12", "Pago: R$ 20 | Troco: R$ 8"],
+      exige: [["${", "Use template string."], ["valorPago", "Crie a variável valorPago."], ["precoCoxinha", "Crie a variável precoCoxinha."]],
+      codigo: `// Exercício 10: Cupom da Cantina SENAI
+// Nome: ____________  Turma: ______
+
+// 1) Crie as variáveis (decida let ou const):
+//    cliente "Joana" · turma "DS-1A"
+//    precoCoxinha 4.5 · qtdCoxinha 2 · precoSuco 3 · qtdSuco 1 · valorPago 20
+
+
+// 2) Mostre o cupom com console.log e template string
+//    (subtotais, total e troco calculados dentro do \${ })
+
+`
+    },
+    "🏆 Lista · Ex 10 + bônus": {
+      enunciado: "Mesmo cupom, criando a constante total e com uma 7ª linha: Tipo do total: number (use typeof).",
+      esperado: ["=== CANTINA SENAI ===", "Cliente: Joana | Turma: DS-1A", "2x Coxinha: R$ 9", "1x Suco: R$ 3", "Total: R$ 12", "Pago: R$ 20 | Troco: R$ 8", "Tipo do total: number"],
+      exige: [["const total", "Crie a constante total."], ["typeof", "Use typeof para mostrar o tipo do total."]],
+      codigo: `// Exercício 10 bônus: cole aqui o seu cupom e acrescente a linha do tipo
+
+`
+    }
+  },
+  "Extra · Página, botão e chatbot": {
+    "Página: botão com textContent":
+`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Meu primeiro botão</title>
+</head>
+<body>
+  <h1>Olá, turma!</h1>
+  <p id="mensagem">Clique no botão para trocar este texto.</p>
+  <button onclick="trocarTexto()">Clique aqui</button>
+
+  <script>
+    function trocarTexto() {
+      const paragrafo = document.getElementById("mensagem");
+      paragrafo.textContent = "O texto mudou! Você clicou no botão.";
+    }
+  <\/script>
+</body>
+</html>
+`,
+    "Página: botão com innerHTML":
+`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Botão com innerHTML</title>
+</head>
+<body>
+  <h1>Olá, turma!</h1>
+  <p id="mensagem">Clique no botão para trocar este texto.</p>
+  <button onclick="trocarTexto()">Clique aqui</button>
+
+  <script>
+    function trocarTexto() {
+      const paragrafo = document.getElementById("mensagem");
+      paragrafo.innerHTML = "O texto <strong>mudou</strong>! Você clicou no botão.";
+    }
+  <\/script>
+</body>
+</html>
+`,
+    "Página: chatbot com botão":
+`<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Chatbot SENAI</title>
+</head>
+<body>
+  <h1>RoboSENAI</h1>
+  <p>Clique no botão para conversar com o robô.</p>
+  <button onclick="iniciarChat()">Conversar</button>
+
+  <script>
+    function iniciarChat() {
+      const nome = prompt("Olá! Eu sou o RoboSENAI. Qual é o seu nome?");
+      let opcao = "";
+
+      while (opcao !== "0") {
+        opcao = prompt(\`Olá, \${nome}! Se você deseja algo, digite:
+      1 para ver o horário das aulas
+      2 para ver o cardápio da cantina
+      3 para ouvir uma piada
+      0 para sair\`);
+
+        if (opcao === null) {   // clicou em Cancelar: também sai
+          opcao = "0";
+        }
+
+        if (opcao === "1") {
+          alert("As aulas são de segunda a sexta, das 7h30 às 12h.");
+        } else if (opcao === "2") {
+          alert("Hoje tem coxinha (R$ 4,50), tapioca (R$ 7) e suco (R$ 3).");
+        } else if (opcao === "3") {
+          alert("Por que o computador foi ao médico? Porque pegou um vírus!");
+        } else if (opcao === "0") {
+          alert(\`Tchau, \${nome}! Até a próxima.\`);
+        } else {
+          alert("Opção inválida. Digite 1, 2, 3 ou 0.");
+        }
+      }
+    }
+  <\/script>
+</body>
+</html>
+`,
+    "🎯 Extra · Chatbot de regras (while)": {
+      enunciado: "Peça o nome. Depois, num while, mostre o menu com prompt (1 horário, 2 cantina, 3 piada, 0 sair) e responda com alert até a pessoa digitar 0. Cancelar também sai. Use as frases da saída esperada.",
+      testes: [
+        { entradas: ["Ana", "1", "2", "3", "7", "0"], esperado: ["As aulas são de segunda a sexta, das 7h30 às 12h.", "Hoje tem coxinha (R$ 4,50), tapioca (R$ 7) e suco (R$ 3).", "Por que o computador foi ao médico? Porque pegou um vírus!", "Opção inválida. Digite 1, 2, 3 ou 0.", "Tchau, Ana! Até a próxima."] },
+        { entradas: ["Bia", null], esperado: ["Tchau, Bia! Até a próxima."] }
+      ],
+      exige: [["while", "Use while para repetir o menu."]],
+      codigo: `// Chatbot de regras
+// 1) Peça o nome com prompt e guarde numa const
+// 2) Crie let opcao = "";
+// 3) while (opcao !== "0") { ... }
+//    - mostre o menu com prompt e template string: Olá, \${nome}! ...
+//    - se clicar em Cancelar (null), saia: opcao = "0"
+//    - responda cada opção com alert (if / else if / else)
+
+`
+    },
+    "🎯 Extra · Chatbot + contador de perguntas": {
+      enunciado: "Melhore o chatbot: conte quantas perguntas válidas (1, 2 ou 3) a pessoa fez e mostre na despedida: Tchau, Ana! Você fez 2 perguntas.",
+      testes: [
+        { entradas: ["Ana", "1", "3", "0"], esperado: ["As aulas são de segunda a sexta, das 7h30 às 12h.", "Por que o computador foi ao médico? Porque pegou um vírus!", "Tchau, Ana! Você fez 2 perguntas."] },
+        { entradas: ["Leo", "9", "0"], esperado: ["Opção inválida. Digite 1, 2, 3 ou 0.", "Tchau, Leo! Você fez 0 perguntas."] }
+      ],
+      codigo: `// Cole aqui o seu chatbot e acrescente um contador:
+// let perguntas = 0;  ...  perguntas++;
+
+`
+    }
+  },
+  "Aula 5 · Álgebra booleana": {
+    "A5 · Tabela-verdade do E (&&)":
+`// && só dá true quando AS DUAS partes são true
+console.log(\`true && true = \${true && true}\`);
+console.log(\`true && false = \${true && false}\`);
+console.log(\`false && true = \${false && true}\`);
+console.log(\`false && false = \${false && false}\`);
+`,
+    "A5 · Tabela-verdade do OU (||)":
+`// || dá true quando PELO MENOS UMA parte é true
+console.log(\`true || true = \${true || true}\`);
+console.log(\`true || false = \${true || false}\`);
+console.log(\`false || true = \${false || true}\`);
+console.log(\`false || false = \${false || false}\`);
+`,
+    "A5 · NÃO (!) inverte":
+`console.log(!true);   // false
+console.log(!false);  // true
+
+const chovendo = false;
+console.log(\`Está chovendo? \${chovendo}\`);
+console.log(\`Dá para ir à praia? \${!chovendo}\`);
+`,
+    "A5 · Variável booleana com nome de pergunta":
+`const idade = 17;
+const temAutorizacao = true;
+
+const ehMaior = idade >= 18;                   // false
+const podeViajar = ehMaior || temAutorizacao;  // true
+
+console.log(\`É maior? \${ehMaior}\`);
+console.log(\`Pode viajar? \${podeViajar}\`);
+`,
+    "A5 · De Morgan":
+`const a = true;
+const b = false;
+
+// !(a && b) é o mesmo que !a || !b
+console.log(!(a && b), !a || !b);
+
+// !(a || b) é o mesmo que !a && !b
+console.log(!(a || b), !a && !b);
+
+// Troque a e b e confira: as duas colunas sempre ficam iguais
+`,
+    "A5 · Ordem: ! depois && depois ||":
+`console.log(true || false && false);   // true  (o && é feito primeiro)
+console.log((true || false) && false); // false (parênteses mudam a ordem)
+console.log(!true || true);            // true  (o ! é feito primeiro)
+`,
+    "A5 · Só um dos dois (ou exclusivo)":
+`const lampada1 = true;
+const lampada2 = false;
+
+// !== entre dois booleanos: true quando são diferentes
+console.log(lampada1 !== lampada2); // true: só uma está acesa
+`,
+    "🎯 A5 · Missão 5.1 · tabela do E": {
+      enunciado: "Complete a tabela-verdade do && no formato da primeira linha. O resultado é calculado dentro do ${ }.",
+      testes: [
+        { entradas: [], esperado: ["true && true = true", "true && false = false", "false && true = false", "false && false = false"] }
+      ],
+      exige: [["&&", "Use &&."]],
+      proibe: [["= true\"", "Calcule com && dentro do ${ }: não escreva o resultado pronto."], ["= false\"", "Calcule com && dentro do ${ }: não escreva o resultado pronto."], ["= true`", "Calcule com && dentro do ${ }: não escreva o resultado pronto."], ["= false`", "Calcule com && dentro do ${ }: não escreva o resultado pronto."]],
+      codigo: `// Missão 5.1: complete a tabela-verdade do E (&&).
+// A 1ª linha já está pronta: faça as outras 3 no mesmo formato.
+console.log(\`true && true = \${true && true}\`);
+`
+    },
+    "🎯 A5 · Missão 5.2 · tabela do OU": {
+      enunciado: "Monte a tabela-verdade do || com as 4 combinações, no mesmo formato da Missão 5.1.",
+      testes: [
+        { entradas: [], esperado: ["true || true = true", "true || false = true", "false || true = true", "false || false = false"] }
+      ],
+      exige: [["||", "Use ||."]],
+      proibe: [["= true\"", "Calcule com || dentro do ${ }: não escreva o resultado pronto."], ["= false\"", "Calcule com || dentro do ${ }: não escreva o resultado pronto."], ["= true`", "Calcule com || dentro do ${ }: não escreva o resultado pronto."], ["= false`", "Calcule com || dentro do ${ }: não escreva o resultado pronto."]],
+      codigo: `// A5 · Missão 5.2 · tabela do OU
+// Monte a tabela-verdade do || com as 4 combinações, no mesmo formato da
+// Missão 5.1.
+
+`
+    },
+    "🎯 A5 · Missão 5.3 · posso sair?": {
+      enunciado: "Pergunte se está chovendo e se tem guarda-chuva (sim/não). Guarde em const chovendo = ... === \"sim\". Mostre Pode sair se NÃO estiver chovendo OU tiver guarda-chuva; senão, Fica em casa.",
+      testes: [
+        { entradas: ["sim", "sim"], esperado: ["Pode sair"] },
+        { entradas: ["sim", "não"], esperado: ["Fica em casa"] },
+        { entradas: ["não", "sim"], esperado: ["Pode sair"] },
+        { entradas: ["não", "não"], esperado: ["Pode sair"] }
+      ],
+      exige: [["!chovendo", "Use !chovendo na condição."], ["||", "Use ||."]],
+      codigo: `// A5 · Missão 5.3 · posso sair?
+// Pergunte se está chovendo e se tem guarda-chuva (sim/não). Guarde em
+// const chovendo = ... === "sim". Mostre Pode sair se NÃO estiver chovendo
+// OU tiver guarda-chuva; senão, Fica em casa.
+
+`
+    },
+    "🎯 A5 · Missão 5.4 · De Morgan na portaria": {
+      enunciado: "Pergunte se tem ingresso e se tem documento (sim/não). A entrada é negada quando !(temIngresso && temDocumento). Escreva SEM o !( ): use a lei de De Morgan, !temIngresso || !temDocumento. Mostre Entrada negada ou Entrada liberada.",
+      testes: [
+        { entradas: ["sim", "sim"], esperado: ["Entrada liberada"] },
+        { entradas: ["sim", "não"], esperado: ["Entrada negada"] },
+        { entradas: ["não", "sim"], esperado: ["Entrada negada"] },
+        { entradas: ["não", "não"], esperado: ["Entrada negada"] }
+      ],
+      exige: [["||", "Use a forma com ||: !temIngresso || !temDocumento."]],
+      proibe: [["!(", "Sem !( ): use a lei de De Morgan."], ["&&", "Nesta missão é a forma com ||, sem &&."]],
+      codigo: `// A5 · Missão 5.4 · De Morgan na portaria
+// Pergunte se tem ingresso e se tem documento (sim/não). A entrada é
+// negada quando !(temIngresso && temDocumento). Escreva SEM o !( ): use a
+// lei de De Morgan, !temIngresso || !temDocumento. Mostre Entrada negada
+// ou Entrada liberada.
+
+`
+    },
+    "🎯 A5 · Missão 5.5 · alarme": {
+      enunciado: "Pergunte se a porta está aberta, se a janela está aberta e se o alarme está ligado (sim/não, nessa ordem). Mostre ALARME! se (porta OU janela aberta) E alarme ligado; senão, Tudo tranquilo. Atenção aos parênteses!",
+      testes: [
+        { entradas: ["sim", "não", "sim"], esperado: ["ALARME!"] },
+        { entradas: ["não", "sim", "sim"], esperado: ["ALARME!"] },
+        { entradas: ["sim", "sim", "não"], esperado: ["Tudo tranquilo"] },
+        { entradas: ["não", "não", "sim"], esperado: ["Tudo tranquilo"] },
+        { entradas: ["sim", "não", "não"], esperado: ["Tudo tranquilo"] }
+      ],
+      exige: [["&&", "Use &&."], ["||", "Use ||."]],
+      codigo: `// A5 · Missão 5.5 · alarme
+// Pergunte se a porta está aberta, se a janela está aberta e se o alarme
+// está ligado (sim/não, nessa ordem). Mostre ALARME! se (porta OU janela
+// aberta) E alarme ligado; senão, Tudo tranquilo. Atenção aos parênteses!
+
+`
+    },
+    "🎯 A5 · Missão 5.6 · só uma lâmpada": {
+      enunciado: "Pergunte se a lâmpada 1 e a lâmpada 2 estão acesas (sim/não). Mostre Só uma acesa quando exatamente uma estiver acesa; senão, Nenhuma ou as duas.",
+      testes: [
+        { entradas: ["sim", "não"], esperado: ["Só uma acesa"] },
+        { entradas: ["não", "sim"], esperado: ["Só uma acesa"] },
+        { entradas: ["sim", "sim"], esperado: ["Nenhuma ou as duas"] },
+        { entradas: ["não", "não"], esperado: ["Nenhuma ou as duas"] }
+      ],
+      codigo: `// A5 · Missão 5.6 · só uma lâmpada
+// Pergunte se a lâmpada 1 e a lâmpada 2 estão acesas (sim/não). Mostre Só
+// uma acesa quando exatamente uma estiver acesa; senão, Nenhuma ou as
+// duas.
+
+`
+    },
+    "🏆 A5 · Desafio: Porteiro eletrônico": {
+      enunciado: "Pergunte: tipo (aluno, funcionário ou visitante), se tem carteirinha (sim/não) e a hora (0 a 23). Acesso liberado para funcionário a qualquer hora OU para aluno com carteirinha das 7h até antes das 17h. Senão, Acesso negado.",
+      testes: [
+        { entradas: ["aluno", "sim", "8"], esperado: ["Acesso liberado"] },
+        { entradas: ["aluno", "sim", "7"], esperado: ["Acesso liberado"] },
+        { entradas: ["aluno", "sim", "17"], esperado: ["Acesso negado"] },
+        { entradas: ["aluno", "não", "8"], esperado: ["Acesso negado"] },
+        { entradas: ["funcionário", "não", "22"], esperado: ["Acesso liberado"] },
+        { entradas: ["visitante", "sim", "10"], esperado: ["Acesso negado"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["&&", "Use &&."], ["||", "Use ||."]],
+      codigo: `// Desafio: Porteiro eletrônico do SENAI
+// Nome: ____________  Turma: ______
+
+// 1) Escreva a regra em português, com E / OU e parênteses:
+//    liberado = ______________________________________
+
+// 2) Faça a tabela de testes no caderno (aluno 8h, aluno 17h, funcionário 22h...)
+
+// 3) ENTRADAS: tipo, carteirinha (sim/não) e hora
+
+
+// 4) DECISÃO E SAÍDA: Acesso liberado / Acesso negado
+
+`
+    },
+    "🏆 A5 · Desafio: Porteiro + bônus (motivo)": {
+      enunciado: "Bônus: diga o motivo. Funcionário: Acesso liberado. Visitante: Acesso negado: visitante. Aluno sem carteirinha: Acesso negado: sem carteirinha. Aluno fora do horário: Acesso negado: fora do horário. Senão: Acesso liberado.",
+      testes: [
+        { entradas: ["aluno", "sim", "8"], esperado: ["Acesso liberado"] },
+        { entradas: ["aluno", "sim", "18"], esperado: ["Acesso negado: fora do horário"] },
+        { entradas: ["aluno", "não", "8"], esperado: ["Acesso negado: sem carteirinha"] },
+        { entradas: ["aluno", "não", "20"], esperado: ["Acesso negado: sem carteirinha"] },
+        { entradas: ["funcionário", "não", "22"], esperado: ["Acesso liberado"] },
+        { entradas: ["visitante", "sim", "10"], esperado: ["Acesso negado: visitante"] }
+      ],
+      exige: [["!temCarteirinha", "Use !temCarteirinha."], ["else if", "Use else if para cada motivo."]],
+      codigo: `// Bônus: cole aqui o seu Porteiro eletrônico e mostre o motivo da recusa
+
+`
+    }
+  },
+  "Aula 6 · Fluxogramas": {
+    "A6 · Símbolos do fluxograma":
+`// SÍMBOLO DO FLUXOGRAMA              VIRA EM JAVASCRIPT
+// ( Início ) e ( Fim )   oval         começo e fim do código
+// / Ler x /              paralelogramo  const x = prompt("...");
+// [ x = a + b ]          retângulo      contas e variáveis
+// < x > 10 ? >           losango        if (x > 10) { ... } else { ... }
+// [/ Mostrar x /]        tela/documento console.log(x);
+// seta para baixo        a próxima linha
+// seta voltando para cima              laço: while ou for
+//
+// Ferramenta para desenhar: draw.io (app.diagrams.net), grátis e no navegador.
+console.log("Desenhe primeiro, programe depois!");
+`,
+    "A6 · Fluxograma sequencial":
+`// Exemplo: fluxograma SEQUENCIAL (um passo depois do outro)
+// Transforme o fluxograma em código:
+//
+//       ( INÍCIO )
+//           |
+//    / Ler preço /
+//           |
+//    / Ler quantidade /
+//           |
+//    [ total = preço * quantidade ]
+//           |
+//    [/ Mostrar total /]
+//           |
+//        ( FIM )
+
+const preco = Number(prompt("Preço?"));
+const quantidade = Number(prompt("Quantidade?"));
+const total = preco * quantidade;
+console.log(\`Total: R$ \${total}\`);
+`,
+    "A6 · Fluxograma com decisão":
+`// Exemplo: fluxograma com DECISÃO (o losango vira if)
+// Transforme o fluxograma em código:
+//
+//       ( INÍCIO )
+//           |
+//      / Ler nota /
+//           |
+//     < nota >= 7 ? > --sim--> [/ "Aprovado" /] ---+
+//           | não                                  |
+//    [/ "Recuperação" /]                           |
+//           |<-------------------------------------+
+//        ( FIM )
+
+const nota = Number(prompt("Nota?"));
+if (nota >= 7) {
+  console.log("Aprovado");
+} else {
+  console.log("Recuperação");
+}
+`,
+    "A6 · Fluxograma com repetição":
+`// Exemplo: fluxograma com REPETIÇÃO (a seta que volta vira while)
+// Transforme o fluxograma em código:
+//
+//       ( INÍCIO )
+//           |
+//      [ i = 1 ]
+//           |
+//     < i <= 5 ? > --não--> ( FIM )
+//      ^    | sim
+//      |  [/ Mostrar i /]
+//      |    |
+//      +--[ i = i + 1 ]
+
+let i = 1;
+while (i <= 5) {
+  console.log(i);
+  i = i + 1;
+}
+`,
+    "🎯 A6 · Missão 6.1 · área do terreno": {
+      enunciado: "Siga o fluxograma do editor: leia a largura e o comprimento e mostre a área assim: Área: 60 m²",
+      testes: [
+        { entradas: ["6", "10"], esperado: ["Área: 60 m²"] },
+        { entradas: ["12.5", "4"], esperado: ["Área: 50 m²"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Missão 6.1: área do terreno
+// Transforme o fluxograma em código:
+//
+//         ( INÍCIO )
+//             |
+//      / Ler largura /
+//             |
+//      / Ler comprimento /
+//             |
+//      [ área = largura * comprimento ]
+//             |
+//      [/ Mostrar "Área: " + área + " m²" /]
+//             |
+//          ( FIM )
+
+`
+    },
+    "🎯 A6 · Missão 6.2 · radar": {
+      enunciado: "Siga o fluxograma: até 60 km/h mostra Dentro do limite; até 72, Multa leve; acima disso, Multa grave.",
+      testes: [
+        { entradas: ["50"], esperado: ["Dentro do limite"] },
+        { entradas: ["60"], esperado: ["Dentro do limite"] },
+        { entradas: ["61"], esperado: ["Multa leve"] },
+        { entradas: ["72"], esperado: ["Multa leve"] },
+        { entradas: ["73"], esperado: ["Multa grave"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["else if", "São dois losangos seguidos: use else if."]],
+      codigo: `// Missão 6.2: radar de velocidade
+// Transforme o fluxograma em código:
+//
+//           ( INÍCIO )
+//               |
+//       / Ler velocidade /
+//               |
+//     < velocidade <= 60 ? > --sim--> [/ "Dentro do limite" /]
+//               | não
+//     < velocidade <= 72 ? > --sim--> [/ "Multa leve" /]
+//               | não
+//       [/ "Multa grave" /]
+//               |
+//            ( FIM )
+
+`
+    },
+    "🎯 A6 · Missão 6.3 · passagem de ônibus": {
+      enunciado: "Siga o fluxograma: leia a idade e se é estudante (sim/não). 65 anos ou mais: Gratuita. Senão, estudante: Meia: R$ 2.10. Senão: Inteira: R$ 4.20.",
+      testes: [
+        { entradas: ["70", "não"], esperado: ["Gratuita"] },
+        { entradas: ["65", "sim"], esperado: ["Gratuita"] },
+        { entradas: ["16", "sim"], esperado: ["Meia: R$ 2.10"] },
+        { entradas: ["30", "não"], esperado: ["Inteira: R$ 4.20"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Missão 6.3: passagem de ônibus
+// Transforme o fluxograma em código:
+//
+//           ( INÍCIO )
+//               |
+//         / Ler idade /
+//               |
+//       / Ler estudante /
+//               |
+//       < idade >= 65 ? > --sim--> [/ "Gratuita" /]
+//               | não
+//     < estudante = "sim" ? > --sim--> [/ "Meia: R$ 2.10" /]
+//               | não
+//       [/ "Inteira: R$ 4.20" /]
+//               |
+//            ( FIM )
+
+`
+    },
+    "🎯 A6 · Missão 6.4 · cofrinho": {
+      enunciado: "Siga o fluxograma: leia depósitos até digitar 0 e mostre Total guardado: R$ 35",
+      testes: [
+        { entradas: ["10", "5", "20", "0"], esperado: ["Total guardado: R$ 35"] },
+        { entradas: ["0"], esperado: ["Total guardado: R$ 0"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["while", "A seta que volta vira while."]],
+      codigo: `// Missão 6.4: cofrinho
+// Transforme o fluxograma em código:
+//
+//           ( INÍCIO )
+//               |
+//          [ saldo = 0 ]
+//               |
+//        / Ler depósito /
+//               |
+//       < depósito != 0 ? > --não--> [/ "Total guardado: R$ " + saldo /] --> ( FIM )
+//        ^      | sim
+//        |  [ saldo = saldo + depósito ]
+//        |      |
+//        +--/ Ler depósito /
+
+`
+    },
+    "🎯 A6 · Missão 6.5 · de 5 em 5": {
+      enunciado: "Siga o fluxograma: leia o limite e mostre de 0 até o limite, de 5 em 5.",
+      testes: [
+        { entradas: ["20"], esperado: ["0", "5", "10", "15", "20"] },
+        { entradas: ["12"], esperado: ["0", "5", "10"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Missão 6.5: contar de 5 em 5
+// Transforme o fluxograma em código:
+//
+//           ( INÍCIO )
+//               |
+//         / Ler limite /
+//               |
+//           [ i = 0 ]
+//               |
+//       < i <= limite ? > --não--> ( FIM )
+//        ^      | sim
+//        |  [/ Mostrar i /]
+//        |      |
+//        +--[ i = i + 5 ]
+
+`
+    },
+    "🏆 A6 · Desafio: Caixa eletrônico": {
+      enunciado: "Siga o fluxograma do editor. O saldo começa em 500. Leia o valor do saque: se não for múltiplo de 10, Valor inválido: só notas de 10; se for maior que o saldo, Saldo insuficiente; senão desconte e mostre Saque de R$ 100 realizado. Saldo: R$ 400",
+      testes: [
+        { entradas: ["100"], esperado: ["Saque de R$ 100 realizado. Saldo: R$ 400"] },
+        { entradas: ["35"], esperado: ["Valor inválido: só notas de 10"] },
+        { entradas: ["600"], esperado: ["Saldo insuficiente"] },
+        { entradas: ["500"], esperado: ["Saque de R$ 500 realizado. Saldo: R$ 0"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."], ["%", "Múltiplo de 10: valor % 10 === 0."]],
+      codigo: `// Desafio: Caixa eletrônico (desenhe também no draw.io!)
+// Transforme o fluxograma em código:
+//
+//            ( INÍCIO )
+//                |
+//          [ saldo = 500 ]
+//                |
+//          / Ler valor /
+//                |
+//      < resto de valor / 10 != 0 ? > --sim--> [/ "Valor inválido: só notas de 10" /]
+//                | não
+//         < valor > saldo ? > --sim--> [/ "Saldo insuficiente" /]
+//                | não
+//      [ saldo = saldo - valor ]
+//                |
+//      [/ "Saque de R$ " + valor + " realizado. Saldo: R$ " + saldo /]
+//                |
+//             ( FIM )
+
+`
+    },
+    "🏆 A6 · Desafio: Caixa eletrônico + bônus (vários saques)": {
+      enunciado: "Bônus: repita os saques até digitar 0 (desenhe a seta que volta!). No fim, mostre Saldo final: R$ 200",
+      testes: [
+        { entradas: ["100", "35", "600", "200", "0"], esperado: ["Saque de R$ 100 realizado. Saldo: R$ 400", "Valor inválido: só notas de 10", "Saldo insuficiente", "Saque de R$ 200 realizado. Saldo: R$ 200", "Saldo final: R$ 200"] },
+        { entradas: ["0"], esperado: ["Saldo final: R$ 500"] }
+      ],
+      exige: [["while", "Use while para repetir os saques."]],
+      codigo: `// Bônus: cole aqui o seu Caixa eletrônico e repita até o valor ser 0
+
+`
+    }
+  },
+  "Aula 7 · Vetores I": {
+    "A7 · Vetor: criar e acessar pelo índice":
+`const frutas = ["caju", "manga", "acerola"];
+//    índice:     0        1         2
+
+console.log(frutas[0]); // caju
+console.log(frutas[2]); // acerola
+console.log(frutas);    // o vetor inteiro; o (3) é o tamanho
+`,
+    "A7 · Tamanho (length) e o último":
+`const frutas = ["caju", "manga", "acerola"];
+
+console.log(frutas.length);                 // 3
+console.log(frutas[frutas.length - 1]);     // acerola: o último é length - 1
+console.log(frutas[3]);                     // undefined: não existe índice 3
+`,
+    "A7 · Mudar um elemento":
+`const frutas = ["caju", "manga", "acerola"];
+
+frutas[1] = "graviola";  // troca o que está no índice 1
+console.log(frutas);
+
+// O vetor é const, mas o que tem dentro pode mudar.
+// O que não pode é: frutas = ["outra coisa"];
+`,
+    "A7 · push: colocar no final":
+`const lista = [];          // vetor vazio
+
+lista.push("arroz");
+lista.push("feijão");
+lista.push("farinha");
+
+console.log(lista);
+console.log(\`Itens: \${lista.length}\`);
+`,
+    "A7 · Percorrer com for":
+`const frutas = ["caju", "manga", "acerola", "pitanga"];
+
+// i vai de 0 até length - 1
+for (let i = 0; i < frutas.length; i++) {
+  console.log(\`Índice \${i}: \${frutas[i]}\`);
+}
+`,
+    "A7 · Ler com prompt e guardar no vetor":
+`const nomes = [];
+
+for (let i = 1; i <= 3; i++) {
+  const nome = prompt(\`Nome \${i}?\`);
+  nomes.push(nome);
+}
+
+console.log(nomes);
+`,
+    "A7 · Atalho: for...of":
+`const frutas = ["caju", "manga", "acerola"];
+
+// for...of pega cada elemento direto (sem índice)
+for (const fruta of frutas) {
+  console.log(fruta);
+}
+`,
+    "🎯 A7 · Missão 7.1 · primeira, última e tamanho": {
+      enunciado: "Com o vetor do editor, mostre: Primeira: caju, Última: pitanga (use frutas.length - 1) e Tamanho: 4.",
+      testes: [
+        { entradas: [], esperado: ["Primeira: caju", "Última: pitanga", "Tamanho: 4"] }
+      ],
+      exige: [["length - 1", "Pegue a última com frutas[frutas.length - 1]."], ["frutas[0]", "Pegue a primeira com frutas[0]."]],
+      proibe: [["[3]", "Use frutas.length - 1, não o número 3."], ["Primeira: caju", "Não escreva caju pronto: use frutas[0]."], ["Tamanho: 4", "Use frutas.length para o tamanho."]],
+      codigo: `// Missão 7.1
+const frutas = ["caju", "manga", "acerola", "pitanga"];
+
+// Mostre a primeira, a última e o tamanho
+
+`
+    },
+    "🎯 A7 · Missão 7.2 · trocar e percorrer": {
+      enunciado: "Troque manga (índice 1) por graviola e mostre cada fruta, uma por linha, usando for.",
+      testes: [
+        { entradas: [], esperado: ["caju", "graviola", "acerola", "pitanga"] }
+      ],
+      exige: [["frutas[1]", "Troque com frutas[1] = ..."], ["for", "Use for."], ["length", "Use frutas.length no for."]],
+      codigo: `// Missão 7.2
+const frutas = ["caju", "manga", "acerola", "pitanga"];
+
+// Troque manga por graviola e mostre todas com for
+
+`
+    },
+    "🎯 A7 · Missão 7.3 · lista numerada": {
+      enunciado: "Mostre as frutas numeradas a partir de 1: 1. caju, 2. manga... (o número é i + 1).",
+      testes: [
+        { entradas: [], esperado: ["1. caju", "2. manga", "3. acerola", "4. pitanga"] }
+      ],
+      exige: [["i + 1", "O número da lista é i + 1."], ["for", "Use for."]],
+      codigo: `// Missão 7.3
+const frutas = ["caju", "manga", "acerola", "pitanga"];
+
+`
+    },
+    "🎯 A7 · Missão 7.4 · chamada da turma": {
+      enunciado: "Leia 4 nomes com prompt e guarde com push num vetor vazio. Depois mostre Turma com 4 alunos e cada nome numa linha.",
+      testes: [
+        { entradas: ["Ana", "Bia", "Caio", "Davi"], esperado: ["Turma com 4 alunos", "Ana", "Bia", "Caio", "Davi"] },
+        { entradas: ["Lia", "Leo", "Rui", "Zoe"], esperado: ["Turma com 4 alunos", "Lia", "Leo", "Rui", "Zoe"] }
+      ],
+      exige: [["push", "Guarde cada nome com push."], ["length", "Mostre o tamanho com length."]],
+      codigo: `// A7 · Missão 7.4 · chamada da turma
+// Leia 4 nomes com prompt e guarde com push num vetor vazio. Depois mostre
+// Turma com 4 alunos e cada nome numa linha.
+
+`
+    },
+    "🎯 A7 · Missão 7.5 · de trás para frente": {
+      enunciado: "Mostre o vetor numeros = [10, 20, 30, 40, 50] de trás para frente, com for e i--.",
+      testes: [
+        { entradas: [], esperado: ["50", "40", "30", "20", "10"] }
+      ],
+      exige: [["i--", "Comece do último índice e use i--."]],
+      proibe: [["reverse", "Faça com o for, sem reverse."]],
+      codigo: `// Missão 7.5
+const numeros = [10, 20, 30, 40, 50];
+
+`
+    },
+    "🎯 A7 · Missão 7.6 · só as notas boas": {
+      enunciado: "Do vetor notas = [5, 8, 6.5, 9, 7, 4], mostre só as notas 7 ou mais (if dentro do for).",
+      testes: [
+        { entradas: [], esperado: ["8", "9", "7"] }
+      ],
+      exige: [["for", "Use for."], ["if", "Use if dentro do for."]],
+      codigo: `// Missão 7.6
+const notas = [5, 8, 6.5, 9, 7, 4];
+
+`
+    },
+    "🏆 A7 · Desafio: Playlist da turma": {
+      enunciado: "Leia músicas até digitar fim, guardando com push. Depois mostre Playlist com 3 músicas: e cada música numerada (1 - Nome).",
+      testes: [
+        { entradas: ["Evidências", "Asa Branca", "Vento no Litoral", "fim"], esperado: ["Playlist com 3 músicas:", "1 - Evidências", "2 - Asa Branca", "3 - Vento no Litoral"] },
+        { entradas: ["fim"], esperado: ["Playlist com 0 músicas:"] }
+      ],
+      exige: [["push", "Guarde com push."], ["while", "Use while até digitar fim."]],
+      codigo: `// Desafio: Playlist da turma
+// Nome: ____________  Turma: ______
+
+// 1) Crie um vetor vazio
+
+// 2) Leia músicas até digitar fim (while + push)
+
+// 3) Mostre o total e a lista numerada (for)
+
+`
+    },
+    "🏆 A7 · Desafio: Playlist + bônus (primeira e última)": {
+      enunciado: "Bônus: no fim mostre Primeira: X | Última: Y. Se a playlist estiver vazia, mostre Playlist vazia! no lugar.",
+      testes: [
+        { entradas: ["Evidências", "Asa Branca", "Vento no Litoral", "fim"], esperado: ["Playlist com 3 músicas:", "1 - Evidências", "2 - Asa Branca", "3 - Vento no Litoral", "Primeira: Evidências | Última: Vento no Litoral"] },
+        { entradas: ["Frevo Mulher", "fim"], esperado: ["Playlist com 1 músicas:", "1 - Frevo Mulher", "Primeira: Frevo Mulher | Última: Frevo Mulher"] },
+        { entradas: ["fim"], esperado: ["Playlist com 0 músicas:", "Playlist vazia!"] }
+      ],
+      exige: [["length - 1", "A última é playlist[playlist.length - 1]."]],
+      codigo: `// Bônus: cole aqui a sua Playlist e acrescente a primeira e a última
+
+`
+    }
+  },
+  "Aula 8 · Vetores II": {
+    "A8 · Somar e tirar a média":
+`const notas = [7, 8, 6, 9];
+let soma = 0;                       // acumulador
+
+for (let i = 0; i < notas.length; i++) {
+  soma = soma + notas[i];
+}
+
+console.log(\`Soma: \${soma}\`);
+console.log(\`Média: \${soma / notas.length}\`);
+`,
+    "A8 · Achar o maior":
+`const idades = [15, 17, 16, 19, 14];
+let maior = idades[0];              // começa com o primeiro
+
+for (let i = 1; i < idades.length; i++) {
+  if (idades[i] > maior) {
+    maior = idades[i];              // achou um maior: troca
+  }
+}
+
+console.log(\`Maior idade: \${maior}\`);
+`,
+    "A8 · Contar quem atende a regra":
+`const notas = [7, 4, 9, 6, 8];
+let aprovados = 0;                  // contador
+
+for (let i = 0; i < notas.length; i++) {
+  if (notas[i] >= 7) {
+    aprovados++;
+  }
+}
+
+console.log(\`Aprovados: \${aprovados}\`);
+`,
+    "A8 · Buscar um valor":
+`const cores = ["azul", "verde", "laranja"];
+const procurada = "verde";
+let achou = false;
+
+for (let i = 0; i < cores.length; i++) {
+  if (cores[i] === procurada) {
+    achou = true;
+  }
+}
+
+console.log(achou ? "Achou!" : "Não achou");
+`,
+    "A8 · Vetores paralelos (mesmo índice)":
+`const alunos = ["Ana", "Bia", "Caio"];
+const notas  = [8, 5.5, 7];
+// a nota de alunos[0] está em notas[0], e assim por diante
+
+for (let i = 0; i < alunos.length; i++) {
+  console.log(\`\${alunos[i]} tirou \${notas[i]}\`);
+}
+`,
+    "A8 · Atalhos prontos do JavaScript":
+`const nomes = ["Ana", "Bia", "Caio"];
+const numeros = [4, 9, 2];
+
+console.log(nomes.includes("Bia"));   // true
+console.log(nomes.indexOf("Caio"));   // 2
+console.log(nomes.indexOf("Zé"));     // -1: não achou
+console.log(Math.max(...numeros));    // 9
+console.log(nomes.join(", "));        // Ana, Bia, Caio
+
+// Nas missões, faça com for: é assim que esses atalhos funcionam por dentro!
+`,
+    "🎯 A8 · Missão 8.1 · soma e média": {
+      enunciado: "Com notas = [7, 8.5, 6, 9.5, 4], mostre Soma: 35 e Média: 7 (divida pelo notas.length).",
+      testes: [
+        { entradas: [], esperado: ["Soma: 35", "Média: 7"] }
+      ],
+      exige: [["for", "Some com for."], ["length", "Divida pelo notas.length."]],
+      proibe: [["35", "Não escreva 35 pronto: some com o for."]],
+      codigo: `// Missão 8.1
+const notas = [7, 8.5, 6, 9.5, 4];
+
+`
+    },
+    "🎯 A8 · Missão 8.2 · maior e menor": {
+      enunciado: "Com temperaturas = [29, 31, 27, 33, 30, 26, 28], mostre Maior: 33 e Menor: 26, comparando com for.",
+      testes: [
+        { entradas: [], esperado: ["Maior: 33", "Menor: 26"] }
+      ],
+      exige: [["for", "Use for."]],
+      proibe: [["Math.", "Faça com for e if, sem Math.max."], ["Maior: 33", "Não escreva o 33 pronto."]],
+      codigo: `// Missão 8.2
+const temperaturas = [29, 31, 27, 33, 30, 26, 28];
+
+`
+    },
+    "🎯 A8 · Missão 8.3 · aprovados e reprovados": {
+      enunciado: "Com notas = [7, 5, 8, 9.5, 6, 7, 3], conte quantas são 7 ou mais e quantas não: Aprovados: 4 e Reprovados: 3.",
+      testes: [
+        { entradas: [], esperado: ["Aprovados: 4", "Reprovados: 3"] }
+      ],
+      exige: [["for", "Use for."]],
+      proibe: [["Aprovados: 4", "Não escreva o 4 pronto: conte."]],
+      codigo: `// Missão 8.3
+const notas = [7, 5, 8, 9.5, 6, 7, 3];
+
+`
+    },
+    "🎯 A8 · Missão 8.4 · busca na lista": {
+      enunciado: "Pergunte um nome e procure no vetor com for. Achou: Bia está na posição 1. Não achou: Zé não está na lista.",
+      testes: [
+        { entradas: ["Bia"], esperado: ["Bia está na posição 1"] },
+        { entradas: ["Edu"], esperado: ["Edu está na posição 4"] },
+        { entradas: ["Ana"], esperado: ["Ana está na posição 0"] },
+        { entradas: ["Zé"], esperado: ["Zé não está na lista"] }
+      ],
+      exige: [["for", "Faça a busca com for."]],
+      proibe: [["indexOf", "Faça a busca com for, sem indexOf."], ["includes", "Faça a busca com for, sem includes."]],
+      codigo: `// Missão 8.4
+const nomes = ["Ana", "Bia", "Caio", "Davi", "Edu"];
+
+`
+    },
+    "🎯 A8 · Missão 8.5 · boletim com vetores paralelos": {
+      enunciado: "Com alunos = [\"Ana\", \"Bia\", \"Caio\"] e notas = [8, 5.5, 7], mostre Ana: 8 - Aprovado (7 ou mais) ou Bia: 5.5 - Recuperação.",
+      testes: [
+        { entradas: [], esperado: ["Ana: 8 - Aprovado", "Bia: 5.5 - Recuperação", "Caio: 7 - Aprovado"] }
+      ],
+      exige: [["for", "Use for."], ["alunos[i]", "Use o mesmo i nos dois vetores: alunos[i] e notas[i]."]],
+      codigo: `// Missão 8.5
+const alunos = ["Ana", "Bia", "Caio"];
+const notas = [8, 5.5, 7];
+
+`
+    },
+    "🎯 A8 · Missão 8.6 · quem tirou a maior nota?": {
+      enunciado: "Com alunos = [\"Ana\", \"Bia\", \"Caio\", \"Davi\"] e notas = [8, 9.5, 7, 9], guarde a POSIÇÃO da maior nota e mostre Maior nota: Bia (9.5).",
+      testes: [
+        { entradas: [], esperado: ["Maior nota: Bia (9.5)"] }
+      ],
+      exige: [["for", "Use for."]],
+      proibe: [["Bia (", "Não escreva Bia pronto: use alunos[posição]."]],
+      codigo: `// Missão 8.6
+const alunos = ["Ana", "Bia", "Caio", "Davi"];
+const notas = [8, 9.5, 7, 9];
+
+`
+    },
+    "🏆 A8 · Desafio: Boletim da turma": {
+      enunciado: "Pergunte quantos alunos; para cada um, leia o nome e a nota (dois vetores com push). Mostre a média da turma com 1 casa (toFixed(1)), quem tirou a maior nota e quantos ficaram acima da média.",
+      testes: [
+        { entradas: ["3", "Ana", "8", "Bia", "6", "Caio", "10"], esperado: ["Média da turma: 8.0", "Maior nota: Caio (10)", "Acima da média: 1"] },
+        { entradas: ["4", "Davi", "5", "Edu", "7", "Fia", "9", "Gil", "7"], esperado: ["Média da turma: 7.0", "Maior nota: Fia (9)", "Acima da média: 1"] }
+      ],
+      exige: [["push", "Guarde nomes e notas com push."], ["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Desafio: Boletim da turma
+// Nome: ____________  Turma: ______
+
+// 1) Leia a quantidade e, no for, o nome e a nota de cada aluno (push)
+
+// 2) Some as notas e ache a POSIÇÃO da maior
+
+// 3) Conte quantas notas estão acima da média
+
+// 4) Mostre: Média da turma, Maior nota e Acima da média
+
+`
+    },
+    "🏆 A8 · Desafio: Boletim + bônus (reforço)": {
+      enunciado: "Bônus: no fim, mostre Precisa de reforço: Nome para cada aluno com nota abaixo de 7.",
+      testes: [
+        { entradas: ["3", "Ana", "8", "Bia", "6", "Caio", "10"], esperado: ["Média da turma: 8.0", "Maior nota: Caio (10)", "Acima da média: 1", "Precisa de reforço: Bia"] },
+        { entradas: ["4", "Davi", "5", "Edu", "7", "Fia", "9", "Gil", "7"], esperado: ["Média da turma: 7.0", "Maior nota: Fia (9)", "Acima da média: 1", "Precisa de reforço: Davi"] },
+        { entradas: ["2", "Lia", "9", "Rui", "4"], esperado: ["Média da turma: 6.5", "Maior nota: Lia (9)", "Acima da média: 1", "Precisa de reforço: Rui"] }
+      ],
+      codigo: `// Bônus: cole aqui o seu Boletim da turma e acrescente quem precisa de reforço
+
+`
+    }
+  },
+  "Aula 9 · Matrizes I": {
+    "A9 · Matriz: vetor de vetores":
+`// 2 alunos (linhas) x 3 provas (colunas)
+const notas = [
+  [7, 8, 9],   // linha 0: Ana
+  [5, 6, 10]   // linha 1: Bia
+];
+
+console.log(notas[0]);     // a linha inteira da Ana
+console.log(notas[0][2]);  // linha 0, coluna 2 -> 9
+console.log(notas[1][0]);  // linha 1, coluna 0 -> 5
+console.log(notas);
+`,
+    "A9 · Quantas linhas e colunas":
+`const notas = [
+  [7, 8, 9],
+  [5, 6, 10]
+];
+
+console.log(\`Linhas: \${notas.length}\`);       // 2
+console.log(\`Colunas: \${notas[0].length}\`);   // 3
+`,
+    "A9 · Percorrer: for dentro de for":
+`const grade = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9]
+];
+
+// l = linha, c = coluna
+for (let l = 0; l < grade.length; l++) {
+  for (let c = 0; c < grade[l].length; c++) {
+    console.log(\`grade[\${l}][\${c}] = \${grade[l][c]}\`);
+  }
+}
+`,
+    "A9 · Mostrar como tabela":
+`const grade = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9]
+];
+
+// monta o texto de cada linha e mostra no fim da linha
+for (let l = 0; l < grade.length; l++) {
+  let linha = "";
+  for (let c = 0; c < grade[l].length; c++) {
+    linha += grade[l][c] + " ";
+  }
+  console.log(linha);
+}
+`,
+    "A9 · Mudar um elemento":
+`const sala = [
+  ["L", "L", "L"],
+  ["L", "L", "L"]
+];
+
+sala[1][2] = "X";     // reserva: fileira 2, cadeira 3
+console.log(sala);
+`,
+    "🎯 A9 · Missão 9.1 · achar na matriz": {
+      enunciado: "Com a matriz do editor, mostre a 3ª nota do 1º aluno e a 1ª nota do 2º aluno (lembre: o índice começa em 0).",
+      testes: [
+        { entradas: [], esperado: ["9", "5"] }
+      ],
+      exige: [["[0][2]", "3ª nota do 1º aluno: notas[0][2]."], ["[1][0]", "1ª nota do 2º aluno: notas[1][0]."]],
+      codigo: `// Missão 9.1
+const notas = [
+  [7, 8, 9],
+  [5, 6, 10]
+];
+
+`
+    },
+    "🎯 A9 · Missão 9.2 · mostrar a grade": {
+      enunciado: "Mostre a matriz como tabela, uma linha por vez: 1 2 3 / 4 5 6 / 7 8 9. Use for dentro de for e monte o texto de cada linha.",
+      testes: [
+        { entradas: [], esperado: ["1 2 3", "4 5 6", "7 8 9"] }
+      ],
+      exige: [["for", "Use for dentro de for."]],
+      proibe: [["\"1 2 3\"", "Monte cada linha com o for, não escreva pronto."]],
+      codigo: `// Missão 9.2
+const grade = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9]
+];
+
+`
+    },
+    "🎯 A9 · Missão 9.3 · soma de tudo": {
+      enunciado: "Some todos os elementos da grade com for dentro de for e mostre Soma: 45.",
+      testes: [
+        { entradas: [], esperado: ["Soma: 45"] }
+      ],
+      exige: [["for", "Use for dentro de for."]],
+      proibe: [["45", "Não escreva 45 pronto."]],
+      codigo: `// Missão 9.3
+const grade = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9]
+];
+
+`
+    },
+    "🎯 A9 · Missão 9.4 · vendas por dia": {
+      enunciado: "Cada linha é um dia e cada coluna um turno. Mostre o total de cada dia: Dia 1: 45, Dia 2: 60, Dia 3: 50.",
+      testes: [
+        { entradas: [], esperado: ["Dia 1: 45", "Dia 2: 60", "Dia 3: 50"] }
+      ],
+      exige: [["for", "Use for dentro de for."]],
+      proibe: [["45", "Não escreva o total pronto: some."]],
+      codigo: `// Missão 9.4
+// linhas = dias, colunas = manhã, tarde, noite
+const vendas = [
+  [10, 20, 15],
+  [5, 30, 25],
+  [40, 0, 10]
+];
+
+`
+    },
+    "🎯 A9 · Missão 9.5 · diagonal": {
+      enunciado: "Mostre a diagonal principal da grade (1, 5 e 9), uma por linha. Dica: na diagonal, a linha e a coluna são iguais: grade[i][i].",
+      testes: [
+        { entradas: [], esperado: ["1", "5", "9"] }
+      ],
+      exige: [["[i][i]", "Use grade[i][i]."]],
+      codigo: `// Missão 9.5
+const grade = [
+  [1, 2, 3],
+  [4, 5, 6],
+  [7, 8, 9]
+];
+
+`
+    },
+    "🎯 A9 · Missão 9.6 · lugares livres": {
+      enunciado: "Na sala do editor, L é livre e X é ocupado. Conte e mostre Lugares livres: 5 e Lugares ocupados: 4.",
+      testes: [
+        { entradas: [], esperado: ["Lugares livres: 5", "Lugares ocupados: 4"] }
+      ],
+      exige: [["for", "Use for dentro de for."]],
+      proibe: [["livres: 5", "Não escreva o 5 pronto: conte."]],
+      codigo: `// Missão 9.6
+const sala = [
+  ["L", "X", "L"],
+  ["X", "X", "L"],
+  ["L", "L", "X"]
+];
+
+`
+    },
+    "🏆 A9 · Desafio: Mapa do cinema": {
+      enunciado: "Crie a sala 3x4 toda com L. Leia fileira e cadeira (contando a partir de 1) até a fileira ser 0. Lugar livre: marque X e mostre Reservado: F1 C2. Já ocupado: Lugar ocupado!. No fim, mostre o mapa (L X L L) e Livres: 10.",
+      testes: [
+        { entradas: ["1", "2", "3", "4", "1", "2", "0"], esperado: ["Reservado: F1 C2", "Reservado: F3 C4", "Lugar ocupado!", "L X L L", "L L L L", "L L L X", "Livres: 10"] },
+        { entradas: ["2", "1", "0"], esperado: ["Reservado: F2 C1", "L L L L", "X L L L", "L L L L", "Livres: 11"] },
+        { entradas: ["0"], esperado: ["L L L L", "L L L L", "L L L L", "Livres: 12"] }
+      ],
+      exige: [["while", "Repita as reservas com while."], ["- 1", "O aluno conta a partir de 1; o índice, a partir de 0: use fileira - 1."]],
+      codigo: `// Desafio: Mapa do cinema
+// Nome: ____________  Turma: ______
+
+// 1) Crie a matriz sala com 3 fileiras e 4 cadeiras, todas "L"
+
+// 2) Leia a fileira; enquanto for diferente de 0:
+//    leia a cadeira, reserve (X) ou avise que está ocupado,
+//    e leia a próxima fileira
+
+// 3) Mostre o mapa (uma fileira por linha) e quantos lugares estão livres
+
+`
+    },
+    "🏆 A9 · Desafio: Mapa do cinema + bônus (lugar inexistente)": {
+      enunciado: "Bônus: antes de reservar, confira se a fileira está entre 1 e 3 e a cadeira entre 1 e 4. Se não, mostre Lugar inexistente!",
+      testes: [
+        { entradas: ["5", "1", "1", "9", "1", "1", "0"], esperado: ["Lugar inexistente!", "Lugar inexistente!", "Reservado: F1 C1", "X L L L", "L L L L", "L L L L", "Livres: 11"] },
+        { entradas: ["1", "2", "3", "4", "1", "2", "0"], esperado: ["Reservado: F1 C2", "Reservado: F3 C4", "Lugar ocupado!", "L X L L", "L L L L", "L L L X", "Livres: 10"] }
+      ],
+      exige: [["||", "Use || para juntar as condições de lugar inexistente."]],
+      codigo: `// Bônus: cole aqui o seu Mapa do cinema e valide a fileira e a cadeira
+
+`
+    }
+  },
+  "Aula 10 · Matrizes II e legibilidade": {
+    "A10 · Média de cada linha (cada aluno)":
+`const alunos = ["Ana", "Bia", "Caio"];
+const notas = [
+  [7, 8, 6, 9],
+  [5, 6, 7, 6],
+  [9, 10, 8, 9]
+];
+
+for (let l = 0; l < notas.length; l++) {
+  let soma = 0;
+  for (let c = 0; c < notas[l].length; c++) {
+    soma += notas[l][c];
+  }
+  console.log(\`\${alunos[l]}: soma \${soma}\`);
+}
+`,
+    "A10 · Percorrer por coluna":
+`const alunos = ["Ana", "Bia", "Caio"];
+const notas = [
+  [7, 8, 6, 9],
+  [5, 6, 7, 6],
+  [9, 10, 8, 9]
+];
+
+// Agora o for de FORA é a coluna e o de DENTRO é a linha
+for (let c = 0; c < notas[0].length; c++) {
+  let texto = "";
+  for (let l = 0; l < notas.length; l++) {
+    texto += notas[l][c] + " ";
+  }
+  console.log(\`\${c + 1}º bimestre: \${texto}\`);
+}
+`,
+    "A10 · Criar matriz com for e push":
+`const tabela = [];
+for (let l = 0; l < 3; l++) {
+  const linha = [];           // uma linha nova (vazia)
+  for (let c = 0; c < 3; c++) {
+    linha.push(0);            // enche a linha
+  }
+  tabela.push(linha);         // guarda a linha na matriz
+}
+console.log(tabela);
+`,
+    "A10 · Código legível x código bagunçado":
+`// BAGUNÇADO: funciona, mas ninguém entende
+let a=[8,6,9,7];let b=0;for(let x=0;x<a.length;x++){b=b+a[x]}let c=b/a.length;if(c>=7){console.log("Aprovado com média "+c)}else{console.log("Recuperação com média "+c)}
+
+// LEGÍVEL: mesmo resultado, com nomes claros, indentação e comentários
+// Notas do aluno nos 4 bimestres
+const notas = [8, 6, 9, 7];
+
+// Soma todas as notas
+let soma = 0;
+for (let i = 0; i < notas.length; i++) {
+  soma = soma + notas[i];
+}
+
+// Média e situação
+const media = soma / notas.length;
+if (media >= 7) {
+  console.log("Aprovado com média " + media);
+} else {
+  console.log("Recuperação com média " + media);
+}
+`,
+    "A10 · Convenções de código":
+`// 1. Nomes em camelCase que dizem o que guardam: precoTotal, nomeAluno
+// 2. Constantes fixas em MAIÚSCULAS: const NOTA_MINIMA = 7;
+// 3. Indentação de 2 espaços dentro de cada { }
+// 4. Comentário explica o PORQUÊ, não repete o código
+// 5. Uma instrução por linha, com ; no final
+// 6. Espaço em volta dos operadores: a + b, x === 10
+console.log("Código é lido muito mais vezes do que é escrito!");
+`,
+    "🎯 A10 · Missão 10.1 · média de cada aluno": {
+      enunciado: "Cada linha é um aluno e cada coluna um bimestre. Mostre a média de cada aluno: Ana: 7.5, Bia: 6, Caio: 9.",
+      testes: [
+        { entradas: [], esperado: ["Ana: 7.5", "Bia: 6", "Caio: 9"] }
+      ],
+      exige: [["for", "Use for dentro de for."]],
+      proibe: [["7.5", "Não escreva a média pronta: calcule."]],
+      codigo: `// Missão 10.1
+const alunos = ["Ana", "Bia", "Caio"];
+const notas = [
+  [7, 8, 6, 9],
+  [5, 6, 7, 6],
+  [9, 10, 8, 9]
+];
+
+`
+    },
+    "🎯 A10 · Missão 10.2 · média de cada bimestre": {
+      enunciado: "Agora some por coluna: mostre 1º bimestre: 7, 2º bimestre: 8, 3º bimestre: 7 e 4º bimestre: 8.",
+      testes: [
+        { entradas: [], esperado: ["1º bimestre: 7", "2º bimestre: 8", "3º bimestre: 7", "4º bimestre: 8"] }
+      ],
+      exige: [["for", "Use for dentro de for: o de fora é a coluna."]],
+      codigo: `// Missão 10.2
+const alunos = ["Ana", "Bia", "Caio"];
+const notas = [
+  [7, 8, 6, 9],
+  [5, 6, 7, 6],
+  [9, 10, 8, 9]
+];
+
+`
+    },
+    "🎯 A10 · Missão 10.3 · tabuada em matriz": {
+      enunciado: "Crie uma matriz 3x3 com for e push em que cada valor é (linha + 1) * (coluna + 1). Depois mostre: 1 2 3 / 2 4 6 / 3 6 9.",
+      testes: [
+        { entradas: [], esperado: ["1 2 3", "2 4 6", "3 6 9"] }
+      ],
+      exige: [["push", "Crie a matriz com push."], ["for", "Use for dentro de for."]],
+      proibe: [["[1, 2, 3]", "Não escreva a matriz pronta: crie com for e push."]],
+      codigo: `// A10 · Missão 10.3 · tabuada em matriz
+// Crie uma matriz 3x3 com for e push em que cada valor é (linha + 1) *
+// (coluna + 1). Depois mostre: 1 2 3 / 2 4 6 / 3 6 9.
+
+`
+    },
+    "🎯 A10 · Missão 10.4 · refatorar o boletim": {
+      enunciado: "O código do editor funciona, mas está ilegível. Reescreva com nomes claros (notas, soma, media), uma instrução por linha, indentação e comentários. A saída precisa continuar igual.",
+      testes: [
+        { entradas: [], esperado: ["Aprovado com média 7.5"] }
+      ],
+      exige: [["//", "Escreva pelo menos um comentário."], ["notas", "Troque a por notas."], ["soma", "Troque b por soma."], ["media", "Troque c por media."]],
+      proibe: [["let a=", "Troque o nome a por notas."], ["let b=", "Troque o nome b por soma."], ["let c=", "Troque o nome c por media."]],
+      codigo: `let a=[8,6,9,7];let b=0;for(let x=0;x<a.length;x++){b=b+a[x]}let c=b/a.length;if(c>=7){console.log("Aprovado com média "+c)}else{console.log("Recuperação com média "+c)}
+`
+    },
+    "🎯 A10 · Missão 10.5 · número mágico": {
+      enunciado: "Refatore: dê nomes claros (notas, aprovados), crie const NOTA_MINIMA = 7 e use a constante no if, indente e comente. A saída continua Aprovados: 3 de 5.",
+      testes: [
+        { entradas: [], esperado: ["Aprovados: 3 de 5"] }
+      ],
+      exige: [["const NOTA_MINIMA = 7", "Crie const NOTA_MINIMA = 7."], ["//", "Escreva pelo menos um comentário."], ["notas", "Troque n por notas."], ["aprovados", "Troque q por aprovados."]],
+      proibe: [[">= 7", "Use NOTA_MINIMA no if, não o 7."], ["let n=", "Troque o nome n por notas."], ["let q=", "Troque o nome q por aprovados."]],
+      codigo: `let n=[6,8,7.5,5,9];let q=0;for(let i=0;i<n.length;i++){if(n[i]>=7){q++}}console.log("Aprovados: "+q+" de "+n.length)
+`
+    },
+    "🏆 A10 · Desafio: Jogo da velha, quem venceu?": {
+      enunciado: "O tabuleiro chega por 3 prompts (ex.: XO_). Confira as 3 linhas, as 3 colunas e as 2 diagonais e mostre Vencedor: X, Vencedor: O ou Empate. Casa vazia (_) não conta como vitória.",
+      testes: [
+        { entradas: ["XXX", "OO_", "___"], esperado: ["Vencedor: X"] },
+        { entradas: ["XO_", "XO_", "X__"], esperado: ["Vencedor: X"] },
+        { entradas: ["OXX", "XOX", "XXO"], esperado: ["Vencedor: O"] },
+        { entradas: ["XOO", "_OX", "O_X"], esperado: ["Vencedor: O"] },
+        { entradas: ["XOX", "XOO", "OXX"], esperado: ["Empate"] }
+      ],
+      exige: [["for", "Use for para conferir linhas e colunas."]],
+      codigo: `// Desafio: Jogo da velha
+// Nome: ____________  Turma: ______
+
+// O tabuleiro chega por prompt, uma linha por vez. Ex.: XO_  (use _ para casa vazia)
+// split("") separa cada letra: "XO_" vira ["X", "O", "_"]
+const t = [
+  prompt("Linha 1?").split(""),
+  prompt("Linha 2?").split(""),
+  prompt("Linha 3?").split("")
+];
+
+// Confira as 3 linhas, as 3 colunas e as 2 diagonais.
+// Três iguais e diferentes de "_": temos um vencedor!
+// No fim: Vencedor: X, Vencedor: O ou Empate
+
+`
+    },
+    "🏆 A10 · Desafio: Jogo da velha + bônus (desenhar)": {
+      enunciado: "Bônus: antes do resultado, desenhe o tabuleiro com | entre as casas: X | O | X",
+      testes: [
+        { entradas: ["XXX", "OO_", "___"], esperado: ["X | X | X", "O | O | _", "_ | _ | _", "Vencedor: X"] },
+        { entradas: ["XO_", "XO_", "X__"], esperado: ["X | O | _", "X | O | _", "X | _ | _", "Vencedor: X"] },
+        { entradas: ["OXX", "XOX", "XXO"], esperado: ["O | X | X", "X | O | X", "X | X | O", "Vencedor: O"] }
+      ],
+      codigo: `// Bônus: cole aqui o seu Jogo da velha e desenhe o tabuleiro antes do resultado
+
+`
+    }
+  },
+  "Aulas 12 e 13 · Projeto final: Cantina SENAI": {
+    "Projeto · Situação-problema":
+`// PROJETO FINAL: SISTEMA DA CANTINA SENAI
+//
+// A cantina anota tudo no caderno e no fim do dia ninguém sabe quanto vendeu
+// nem qual lanche sai mais. Vocês vão construir o sistema do caixa, em 4 etapas:
+//
+//   Etapa 1: cardápio com vetores paralelos (produtos e preços)
+//   Etapa 2: registrar um pedido (while até o código 0)
+//   Etapa 3: desconto e pagamento (regras da Aula 2)
+//   Etapa 4: sistema completo com menu e relatório do dia
+//
+// Cada etapa reaproveita o código da anterior: baixe o seu arquivo no fim de cada aula!
+const produtos = ["Coxinha", "Pastel", "Suco", "Tapioca"];
+const precos = [4.5, 6, 3, 7];
+
+console.log(\`A cantina tem \${produtos.length} produtos.\`);
+`,
+    "🏆 Projeto · Etapa 1: cardápio": {
+      enunciado: "Com os vetores do editor, mostre o título === CARDÁPIO === e cada produto numerado a partir de 1, com o preço em 2 casas: 1 - Coxinha: R$ 4.50",
+      testes: [
+        { entradas: [], esperado: ["=== CARDÁPIO ===", "1 - Coxinha: R$ 4.50", "2 - Pastel: R$ 6.00", "3 - Suco: R$ 3.00", "4 - Tapioca: R$ 7.00"] }
+      ],
+      exige: [["for", "Percorra os vetores com for."], ["toFixed(2)", "Mostre o preço com toFixed(2)."]],
+      proibe: [["\"Coxinha:", "Não escreva os produtos à mão: use produtos[i]."]],
+      codigo: `// Projeto · Etapa 1: cardápio
+// Nome: ____________  Turma: ______
+const produtos = ["Coxinha", "Pastel", "Suco", "Tapioca"];
+const precos = [4.5, 6, 3, 7];
+
+// Mostre o cardápio numerado (for + vetores paralelos)
+
+`
+    },
+    "🏆 Projeto · Etapa 2: pedido": {
+      enunciado: "Leia o código do produto até digitar 0. Código fora de 1 a 4: Produto inválido. Senão leia a quantidade, mostre + 2x Coxinha = R$ 9.00 e some no total. No fim: Total do pedido: R$ 12.00",
+      testes: [
+        { entradas: ["1", "2", "3", "1", "9", "0"], esperado: ["+ 2x Coxinha = R$ 9.00", "+ 1x Suco = R$ 3.00", "Produto inválido", "Total do pedido: R$ 12.00"] },
+        { entradas: ["4", "3", "0"], esperado: ["+ 3x Tapioca = R$ 21.00", "Total do pedido: R$ 21.00"] },
+        { entradas: ["0"], esperado: ["Total do pedido: R$ 0.00"] }
+      ],
+      exige: [["while", "Repita com while até o código 0."], ["codigo - 1", "O cliente digita 1 a 4; o índice é codigo - 1."]],
+      codigo: `// Projeto · Etapa 2: pedido
+const produtos = ["Coxinha", "Pastel", "Suco", "Tapioca"];
+const precos = [4.5, 6, 3, 7];
+
+// Leia códigos até 0; para cada um válido, leia a quantidade e acumule o total
+
+`
+    },
+    "🏆 Projeto · Etapa 3: pagamento": {
+      enunciado: "Depois do pedido: total de R$ 20 ou mais ganha 10% (Desconto de 10% aplicado!). Mostre Total a pagar, pergunte quanto o cliente pagou e mostre o troco ou quanto falta.",
+      testes: [
+        { entradas: ["2", "2", "4", "2", "0", "50"], esperado: ["+ 2x Pastel = R$ 12.00", "+ 2x Tapioca = R$ 14.00", "Total do pedido: R$ 26.00", "Desconto de 10% aplicado!", "Total a pagar: R$ 23.40", "Troco: R$ 26.60"] },
+        { entradas: ["3", "1", "0", "2"], esperado: ["+ 1x Suco = R$ 3.00", "Total do pedido: R$ 3.00", "Total a pagar: R$ 3.00", "Valor insuficiente. Faltam R$ 1.00"] }
+      ],
+      exige: [["let total", "O total precisa ser let: ele muda com o desconto."]],
+      codigo: `// Projeto · Etapa 3: cole aqui a Etapa 2 e acrescente desconto e pagamento
+
+`
+    },
+    "🏆 Projeto · Etapa 4: sistema completo": {
+      enunciado: "Menu em while: 1 - Novo pedido (como na Etapa 2, mas no fim mostra Pedido fechado: R$ X), 2 - Relatório (unidades de cada produto, Faturamento e Mais vendido; se nada foi vendido, Mais vendido: nenhum), 0 - Sair (Caixa fechado. Até amanhã!). Outra opção: Opção inválida. Guarde as unidades vendidas no vetor vendidos = [0, 0, 0, 0].",
+      testes: [
+        { entradas: ["1", "1", "3", "3", "2", "0", "1", "1", "1", "2", "1", "0", "2", "0"], esperado: ["+ 3x Coxinha = R$ 13.50", "+ 2x Suco = R$ 6.00", "Pedido fechado: R$ 19.50", "+ 1x Coxinha = R$ 4.50", "+ 1x Pastel = R$ 6.00", "Pedido fechado: R$ 10.50", "Coxinha: 4 unidade(s)", "Pastel: 1 unidade(s)", "Suco: 2 unidade(s)", "Tapioca: 0 unidade(s)", "Faturamento: R$ 30.00", "Mais vendido: Coxinha", "Caixa fechado. Até amanhã!"] },
+        { entradas: ["2", "0"], esperado: ["Coxinha: 0 unidade(s)", "Pastel: 0 unidade(s)", "Suco: 0 unidade(s)", "Tapioca: 0 unidade(s)", "Faturamento: R$ 0.00", "Mais vendido: nenhum", "Caixa fechado. Até amanhã!"] },
+        { entradas: ["5", "0"], esperado: ["Opção inválida", "Caixa fechado. Até amanhã!"] }
+      ],
+      exige: [["vendidos", "Guarde as unidades no vetor vendidos."], ["while", "Use while para o menu."]],
+      codigo: `// Projeto · Etapa 4: sistema completo
+// Nome: ____________  Turma: ______
+const produtos = ["Coxinha", "Pastel", "Suco", "Tapioca"];
+const precos = [4.5, 6, 3, 7];
+const vendidos = [0, 0, 0, 0];  // unidades vendidas de cada produto
+let faturamento = 0;
+
+// Menu (como o chatbot): 1 - Novo pedido | 2 - Relatório | 0 - Sair
+
+`
+    },
+    "🏆 Projeto · Etapa 4 + bônus (ticket médio)": {
+      enunciado: "Bônus: conte os pedidos e mostre no relatório, depois do Mais vendido, Ticket médio: R$ 15.00 (faturamento ÷ pedidos; sem pedidos, R$ 0.00).",
+      testes: [
+        { entradas: ["1", "1", "3", "3", "2", "0", "1", "1", "1", "2", "1", "0", "2", "0"], esperado: ["+ 3x Coxinha = R$ 13.50", "+ 2x Suco = R$ 6.00", "Pedido fechado: R$ 19.50", "+ 1x Coxinha = R$ 4.50", "+ 1x Pastel = R$ 6.00", "Pedido fechado: R$ 10.50", "Coxinha: 4 unidade(s)", "Pastel: 1 unidade(s)", "Suco: 2 unidade(s)", "Tapioca: 0 unidade(s)", "Faturamento: R$ 30.00", "Mais vendido: Coxinha", "Ticket médio: R$ 15.00", "Caixa fechado. Até amanhã!"] },
+        { entradas: ["2", "0"], esperado: ["Coxinha: 0 unidade(s)", "Pastel: 0 unidade(s)", "Suco: 0 unidade(s)", "Tapioca: 0 unidade(s)", "Faturamento: R$ 0.00", "Mais vendido: nenhum", "Ticket médio: R$ 0.00", "Caixa fechado. Até amanhã!"] }
+      ],
+      codigo: `// Bônus: cole aqui a sua Etapa 4 e acrescente o ticket médio no relatório
+
+`
+    }
+  },
+  "Aula 14 · Avaliação final": {
+    "📝 Avaliação · Questão 1 · variáveis e template": {
+      enunciado: "Crie const nome = \"Lia\" e const idade = 15. Mostre, com template string e a conta dentro do ${ }: Lia tem 15 anos e em 2030 terá 19.",
+      testes: [
+        { entradas: [], esperado: ["Lia tem 15 anos e em 2030 terá 19."] }
+      ],
+      exige: [["${", "Use template string."], ["const nome", "Crie const nome."], ["const idade", "Crie const idade."]],
+      proibe: [["19", "Calcule o 19 dentro do ${ }."]],
+      codigo: `// Avaliação · Questão 1
+// Nome: ____________  Turma: ______
+
+`
+    },
+    "📝 Avaliação · Questão 2 · decisão": {
+      enunciado: "Pergunte a idade e se está acompanhado de um adulto (sim/não). Entrada permitida para 16 anos ou mais OU (12 anos ou mais E acompanhado). Senão, Entrada proibida.",
+      testes: [
+        { entradas: ["16", "não"], esperado: ["Entrada permitida"] },
+        { entradas: ["13", "sim"], esperado: ["Entrada permitida"] },
+        { entradas: ["13", "não"], esperado: ["Entrada proibida"] },
+        { entradas: ["10", "sim"], esperado: ["Entrada proibida"] },
+        { entradas: ["12", "sim"], esperado: ["Entrada permitida"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Avaliação · Questão 2
+
+`
+    },
+    "📝 Avaliação · Questão 3 · repetição": {
+      enunciado: "Pergunte um número N e mostre a soma dos números pares de 1 até N: Soma dos pares: 30",
+      testes: [
+        { entradas: ["10"], esperado: ["Soma dos pares: 30"] },
+        { entradas: ["7"], esperado: ["Soma dos pares: 12"] },
+        { entradas: ["1"], esperado: ["Soma dos pares: 0"] }
+      ],
+      exige: [["Number(", "Converta o que vem do prompt com Number()."]],
+      codigo: `// Avaliação · Questão 3
+
+`
+    },
+    "📝 Avaliação · Questão 4 · vetores": {
+      enunciado: "Com precos = [12.5, 8, 20, 3.5, 15], mostre Mais caro: R$ 20, Mais barato: R$ 3.5 e Total: R$ 59, usando for.",
+      testes: [
+        { entradas: [], esperado: ["Mais caro: R$ 20", "Mais barato: R$ 3.5", "Total: R$ 59"] }
+      ],
+      exige: [["for", "Use for."]],
+      proibe: [["Math.", "Faça com for, sem Math."], ["59", "Não escreva o total pronto."]],
+      codigo: `// Avaliação · Questão 4
+const precos = [12.5, 8, 20, 3.5, 15];
+
+`
+    },
+    "📝 Avaliação · Questão 5 · busca": {
+      enunciado: "O estacionamento tem placas = [\"ABC1D23\", \"XYZ9K88\", \"PEX2A10\"]. Pergunte a placa e procure com for: Acesso liberado ou Placa não cadastrada.",
+      testes: [
+        { entradas: ["XYZ9K88"], esperado: ["Acesso liberado"] },
+        { entradas: ["PEX2A10"], esperado: ["Acesso liberado"] },
+        { entradas: ["AAA0000"], esperado: ["Placa não cadastrada"] }
+      ],
+      exige: [["for", "Faça a busca com for."]],
+      proibe: [["includes", "Faça a busca com for."], ["indexOf", "Faça a busca com for."]],
+      codigo: `// Avaliação · Questão 5
+const placas = ["ABC1D23", "XYZ9K88", "PEX2A10"];
+
+`
+    },
+    "📝 Avaliação · Questão 6 · matriz": {
+      enunciado: "Cada linha é uma loja e cada coluna um produto. Mostre o estoque total de cada produto (Produto 1: 7, Produto 2: 8, Produto 3: 3) e quantas casas estão zeradas: Esgotados: 2",
+      testes: [
+        { entradas: [], esperado: ["Produto 1: 7", "Produto 2: 8", "Produto 3: 3", "Esgotados: 2"] }
+      ],
+      exige: [["for", "Use for dentro de for."]],
+      codigo: `// Avaliação · Questão 6
+const estoque = [
+  [5, 0, 3],
+  [2, 8, 0]
+];
+
+`
+    }
+  }
+};
+// =====================================================================
+// MOTOR DO LABORATÓRIO
+// =====================================================================
+const $ = (id) => document.getElementById(id);
+const codigo = $("codigo"), saida = $("saida"), linhas = $("linhas"), realce = $("realce");
+const CHAVE = "labjs-senai-codigo", CHAVE_DESAFIO = "labjs-senai-desafio", CHAVE_NOME = "labjs-senai-nome", CHAVE_FS = "labjs-senai-fonte";
+const lerLS = (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const gravarLS = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function esc(t) { return String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c])); }
+
+// ---------------------------------------------------------------------
+// Realce de sintaxe (cores do VS Code Dark+)
+// ---------------------------------------------------------------------
+const KW_CTL = new Set(["if", "else", "while", "for", "do", "return", "break", "continue", "switch", "case", "default", "try", "catch", "finally", "throw", "of", "in"]);
+const KW = new Set(["let", "const", "var", "function", "new", "typeof", "class", "this", "true", "false", "null", "undefined", "NaN", "Infinity", "instanceof", "delete", "void", "async", "await"]);
+const CLS = new Set(["console", "document", "window", "Math", "Number", "String", "Boolean", "Array", "Object", "JSON", "Date", "parseInt", "parseFloat", "isNaN"]);
+const ABRE = "([{", FECHA = ")]}";
+
+function realcarJS(src, pilha) {
+  pilha = pilha || [];
+  let out = "", i = 0;
+  const n = src.length;
+  const span = (cls, txt) => `<span class="${cls}">${esc(txt)}</span>`;
+  while (i < n) {
+    const c = src[i], d = src[i + 1];
+    // comentários
+    if (c === "/" && d === "/") { let k = src.indexOf("\n", i); if (k < 0) k = n; out += span("t-com", src.slice(i, k)); i = k; continue; }
+    if (c === "/" && d === "*") { let k = src.indexOf("*/", i + 2); k = k < 0 ? n : k + 2; out += span("t-com", src.slice(i, k)); i = k; continue; }
+    // textos "..." e '...'
+    if (c === '"' || c === "'") {
+      let k = i + 1;
+      while (k < n && src[k] !== c && src[k] !== "\n") { if (src[k] === "\\") k++; k++; }
+      if (src[k] === c) k++;
+      out += realcarTexto(src.slice(i, k)); i = k; continue;
+    }
+    // template string `...${ }...`
+    if (c === "`") {
+      let k = i + 1, ini = i;
+      out += '<span class="t-str">`';
+      let buf = "";
+      while (k < n && src[k] !== "`") {
+        if (src[k] === "\\") { buf += src[k] + (src[k + 1] || ""); k += 2; continue; }
+        if (src[k] === "$" && src[k + 1] === "{") {
+          out += esc(buf); buf = "";
+          // acha o } que fecha a interpolação
+          let prof = 1, j = k + 2;
+          while (j < n && prof > 0) {
+            if (src[j] === "{") prof++;
+            else if (src[j] === "}") prof--;
+            else if (src[j] === '"' || src[j] === "'" || src[j] === "`") { const q = src[j]; j++; while (j < n && src[j] !== q) { if (src[j] === "\\") j++; j++; } }
+            if (prof > 0) j++;
+          }
+          out += '</span><span class="t-int">${</span>' + realcarJS(src.slice(k + 2, j), []) + (j < n ? '<span class="t-int">}</span>' : "") + '<span class="t-str">';
+          k = j + 1; continue;
+        }
+        buf += src[k]; k++;
+      }
+      out += esc(buf) + (k < n ? "`" : "") + "</span>";
+      i = Math.min(k + 1, n); void ini; continue;
+    }
+    // números
+    if (/[0-9]/.test(c) || (c === "." && /[0-9]/.test(d || ""))) {
+      const m = /^(0[xX][0-9a-fA-F]+|[0-9]*\.?[0-9]+(?:[eE][+-]?[0-9]+)?)/.exec(src.slice(i));
+      out += span("t-num", m[0]); i += m[0].length; continue;
+    }
+    // palavras
+    if (/[A-Za-z_$À-ÿ]/.test(c)) {
+      const m = /^[A-Za-z_$À-ÿ][\wÀ-ÿ$]*/.exec(src.slice(i));
+      const w = m[0];
+      let j = i + w.length; while (j < n && (src[j] === " " || src[j] === "\t")) j++;
+      const antes = out.endsWith('<span class="t-op">.</span>');
+      let cls = "t-var";
+      if (!antes && KW_CTL.has(w)) cls = "t-ctl";
+      else if (!antes && KW.has(w)) cls = "t-kw";
+      else if (!antes && CLS.has(w)) cls = "t-cls";
+      else if (src[j] === "(") cls = "t-fn";
+      out += span(cls, w); i += w.length; continue;
+    }
+    // colchetes coloridos por nível (como no VS Code)
+    if (ABRE.includes(c)) { out += span("t-b" + (pilha.length % 3), c); pilha.push(c); i++; continue; }
+    if (FECHA.includes(c)) {
+      const par = ABRE[FECHA.indexOf(c)];
+      if (pilha.length && pilha[pilha.length - 1] === par) { pilha.pop(); out += span("t-b" + (pilha.length % 3), c); }
+      else out += span("t-bx", c);
+      i++; continue;
+    }
+    if (c === "\n" || c === " " || c === "\t") { out += c; i++; continue; }
+    out += span("t-op", c); i++;
+  }
+  return out;
+}
+
+function realcarTexto(t) {
+  // destaca \n, \t... dentro do texto
+  return '<span class="t-str">' + esc(t).replace(/\\./g, (m) => `<span class="t-esc">${m}</span>`) + "</span>";
+}
+
+function realcarHTML(src) {
+  let out = "", i = 0;
+  const n = src.length;
+  while (i < n) {
+    if (src.startsWith("<!--", i)) { let k = src.indexOf("-->", i + 4); k = k < 0 ? n : k + 3; out += `<span class="t-com">${esc(src.slice(i, k))}</span>`; i = k; continue; }
+    if (src[i] === "<" && /[A-Za-z!\/]/.test(src[i + 1] || "")) {
+      let k = i + 1, fecha = false;
+      out += '<span class="t-pun">&lt;</span>';
+      if (src[k] === "/" ) { out += '<span class="t-pun">/</span>'; k++; fecha = true; }
+      if (src[k] === "!") { out += '<span class="t-pun">!</span>'; k++; }
+      const m = /^[A-Za-z][\w-]*/.exec(src.slice(k));
+      const tag = m ? m[0] : "";
+      out += `<span class="t-tag">${esc(tag)}</span>`; k += tag.length;
+      // atributos
+      while (k < n && src[k] !== ">") {
+        if (src.startsWith("/>", k)) break;
+        const ch = src[k];
+        if (/\s/.test(ch)) { out += ch; k++; continue; }
+        if (ch === '"' || ch === "'") { let j = src.indexOf(ch, k + 1); j = j < 0 ? n : j + 1; out += `<span class="t-str">${esc(src.slice(k, j))}</span>`; k = j; continue; }
+        if (ch === "=") { out += '<span class="t-op">=</span>'; k++; continue; }
+        const a = /^[^\s=>"'\/]+/.exec(src.slice(k));
+        if (a) { out += `<span class="${tag.toUpperCase() === "DOCTYPE" ? "t-att" : "t-att"}">${esc(a[0])}</span>`; k += a[0].length; continue; }
+        out += esc(ch); k++;
+      }
+      if (src.startsWith("/>", k)) { out += '<span class="t-pun">/&gt;</span>'; k += 2; }
+      else if (src[k] === ">") { out += '<span class="t-pun">&gt;</span>'; k++; }
+      i = k;
+      // conteúdo de <script> e <style>
+      const t = tag.toLowerCase();
+      if (!fecha && (t === "script" || t === "style")) {
+        const fim = src.toLowerCase().indexOf("</" + t, i);
+        const j = fim < 0 ? n : fim;
+        out += t === "script" ? realcarJS(src.slice(i, j), []) : `<span class="t-op">${esc(src.slice(i, j))}</span>`;
+        i = j;
+      }
+      continue;
+    }
+    if (src[i] === "&") { const m = /^&[#\w]+;/.exec(src.slice(i)); if (m) { out += `<span class="t-ent">${esc(m[0])}</span>`; i += m[0].length; continue; } }
+    out += esc(src[i]); i++;
+  }
+  return out;
+}
+
+function ehHTML(src) { return /^\s*</.test(src) || /<script[\s>]/i.test(src); }
+
+function atualizarRealce() {
+  const src = codigo.value;
+  const html = ehHTML(src);
+  realce.innerHTML = (html ? realcarHTML(src) : realcarJS(src)) + "\n ";
+  $("modo").textContent = html ? "Página HTML" : "JavaScript";
+  $("main").classList.toggle("modo-html", html);
+  $("baixar-js").disabled = html;
+  sincronizarRolagem();
+}
+
+function sincronizarRolagem() {
+  realce.scrollTop = codigo.scrollTop;
+  realce.scrollLeft = codigo.scrollLeft;
+  linhas.scrollTop = codigo.scrollTop;
+  posicionarMarca();
+}
+
+// ---------------------------------------------------------------------
+// Números de linha e marca da linha com erro
+// ---------------------------------------------------------------------
+let linhaErro = null;
+function atualizarLinhas() {
+  const n = codigo.value.split("\n").length;
+  let t = "";
+  for (let i = 1; i <= n; i++) t += (i === linhaErro ? `<span class="err">${i}</span>` : i) + "\n";
+  linhas.innerHTML = t + " ";
+  $("contador").textContent = n === 1 ? "1 linha" : n + " linhas";
+}
+function marcarErro(l) {
+  linhaErro = l || null;
+  atualizarLinhas();
+  posicionarMarca();
+}
+function posicionarMarca() {
+  const m = $("marca-erro");
+  if (!linhaErro) { m.style.display = "none"; return; }
+  const cs = getComputedStyle(codigo);
+  const lh = parseFloat(cs.lineHeight), pt = parseFloat(cs.paddingTop);
+  m.style.display = "block";
+  m.style.top = (pt + (linhaErro - 1) * lh - codigo.scrollTop) + "px";
+  m.style.height = lh + "px";
+}
+
+function aoMudar() { marcarErro(null); atualizarRealce(); guardar(); }
+function guardar() { gravarLS(CHAVE, codigo.value); }
+
+// ---------------------------------------------------------------------
+// Atalhos de edição (parecidos com o VS Code)
+// ---------------------------------------------------------------------
+function inserir(txt) {
+  codigo.focus();
+  if (!document.execCommand || !document.execCommand("insertText", false, txt)) {
+    codigo.setRangeText(txt, codigo.selectionStart, codigo.selectionEnd, "end");
+    aoMudar();
+  }
+}
+function linhasSelecionadas() {
+  const v = codigo.value, s = codigo.selectionStart, e = codigo.selectionEnd;
+  const ini = v.lastIndexOf("\n", s - 1) + 1;
+  let fim = v.indexOf("\n", e > s && v[e - 1] === "\n" ? e - 1 : e);
+  if (fim < 0) fim = v.length;
+  return { ini, fim, texto: v.slice(ini, fim) };
+}
+function trocarLinhas(fn) {
+  const { ini, fim, texto } = linhasSelecionadas();
+  const novo = texto.split("\n").map(fn).join("\n");
+  codigo.setSelectionRange(ini, fim);
+  inserir(novo);
+  codigo.setSelectionRange(ini, ini + novo.length);
+}
+
+codigo.addEventListener("keydown", (e) => {
+  const v = codigo.value, s = codigo.selectionStart, f = codigo.selectionEnd;
+  if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); executar(); return; }
+  if ((e.ctrlKey || e.metaKey) && (e.key === "/" || e.key === ";" || e.code === "Slash" || e.code === "IntlRo")) {
+    e.preventDefault();
+    const { texto } = linhasSelecionadas();
+    const ls = texto.split("\n").filter((l) => l.trim());
+    const tudoComentado = ls.length && ls.every((l) => /^\s*\/\//.test(l));
+    trocarLinhas((l) => {
+      if (!l.trim()) return l;
+      return tudoComentado ? l.replace(/^(\s*)\/\/ ?/, "$1") : l.replace(/^(\s*)/, "$1// ");
+    });
+    return;
+  }
+  if (e.key === "Tab") {
+    e.preventDefault();
+    if (e.shiftKey) { trocarLinhas((l) => l.replace(/^ {1,2}/, "")); return; }
+    if (v.slice(s, f).includes("\n")) { trocarLinhas((l) => (l.trim() ? "  " + l : l)); return; }
+    inserir("  ");
+    return;
+  }
+  if (e.key === "Enter" && !e.shiftKey && !e.altKey) {
+    e.preventDefault();
+    const iniLinha = v.lastIndexOf("\n", s - 1) + 1;
+    const recuo = /^[ \t]*/.exec(v.slice(iniLinha, s))[0];
+    const antes = v.slice(iniLinha, s).replace(/\s+$/, "");
+    const depois = v.slice(f).replace(/^[ \t]+/, "");
+    const abre = /[{(\[]$/.test(antes);
+    if (abre && /^[}\)\]]/.test(depois)) {
+      inserir("\n" + recuo + "  \n" + recuo);
+      const pos = s + 1 + recuo.length + 2;
+      codigo.setSelectionRange(pos, pos);
+    } else {
+      inserir("\n" + recuo + (abre ? "  " : ""));
+    }
+    return;
+  }
+  if (e.key === "}" && s === f) {
+    const iniLinha = v.lastIndexOf("\n", s - 1) + 1;
+    const ate = v.slice(iniLinha, s);
+    if (/^ {2,}$/.test(ate)) {
+      e.preventDefault();
+      codigo.setSelectionRange(s - 2, s);
+      inserir("}");
+    }
+  }
+});
+codigo.addEventListener("input", aoMudar);
+codigo.addEventListener("scroll", sincronizarRolagem);
+
+// tamanho da letra (para projetar)
+function aplicarFonte(px) {
+  px = Math.max(12, Math.min(30, px));
+  document.documentElement.style.setProperty("--fs", px + "px");
+  gravarLS(CHAVE_FS, String(px));
+  sincronizarRolagem();
+}
+$("menor").addEventListener("click", () => aplicarFonte(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--fs")) - 2));
+$("maior").addEventListener("click", () => aplicarFonte(parseInt(getComputedStyle(document.documentElement).getPropertyValue("--fs")) + 2));
+
+// ---------------------------------------------------------------------
+// Menu de exemplos e desafios
+// ---------------------------------------------------------------------
+const TODOS = {};
+for (const [aula, lista] of Object.entries(EXEMPLOS)) {
+  const grupo = document.createElement("optgroup");
+  grupo.label = aula;
+  for (const [nome, item] of Object.entries(lista)) {
+    if (TODOS[nome]) console.warn("Nome repetido no menu:", nome);
+    if (typeof item === "object" && !item.testes) item.testes = [{ entradas: [], esperado: item.esperado || [] }];
+    TODOS[nome] = item;
+    const o = document.createElement("option");
+    o.value = nome; o.textContent = nome;
+    grupo.appendChild(o);
+  }
+  $("exemplos").appendChild(grupo);
+}
+const codigoDe = (nome) => (typeof TODOS[nome] === "string" ? TODOS[nome] : TODOS[nome].codigo);
+
+let desafioAtual = null;
+const mostrarEntrada = (v) => (v === null ? "(Cancelar)" : String(v));
+function mostrarDesafio(nome) {
+  const item = nome ? TODOS[nome] : null;
+  desafioAtual = item && typeof item === "object" ? { nome, ...item } : null;
+  gravarLS(CHAVE_DESAFIO, desafioAtual ? nome : "");
+  $("desafio").hidden = !desafioAtual;
+  $("desafio-resultado").innerHTML = "";
+  if (!desafioAtual) return;
+  $("desafio-nome").textContent = nome;
+  $("desafio-enunciado").textContent = desafioAtual.enunciado;
+  const ts = desafioAtual.testes;
+  let h = "";
+  ts.forEach((t, k) => {
+    if (ts.length > 1 || t.entradas.length) {
+      h += `<span class="teste">${ts.length > 1 ? "Teste " + (k + 1) : "Teste"}${t.entradas.length ? " · digitando: " + esc(t.entradas.map(mostrarEntrada).join(" | ")) : ""}</span>\n`;
+    }
+    h += t.esperado.length ? t.esperado.map(esc).join("\n") : "(nada aparece)";
+    if (k < ts.length - 1) h += "\n\n";
+  });
+  $("desafio-esperado").innerHTML = h;
+}
+
+$("exemplos").addEventListener("change", (e) => {
+  const nome = e.target.value;
+  if (!nome) return;
+  e.target.value = "";
+  if (codigo.value.trim() && codigo.value !== codigoDe(nome) && !confirm('Trocar o código do editor por "' + nome + '"?\n\nDica: baixe o seu código antes, se quiser guardar.')) return;
+  codigo.value = codigoDe(nome);
+  codigo.scrollTop = 0;
+  aoMudar();
+  mostrarDesafio(nome);
+  saida.innerHTML = '<span class="info">Clique em ▶ Executar para rodar o seu código.</span>';
+});
+
+// ---------------------------------------------------------------------
+// Execução (modo JavaScript)
+// ---------------------------------------------------------------------
+const LIMITE_VOLTAS = 1000000, LIMITE_LINHAS = 1000;
+let linhasMostradas = 0, saidaAtual = [], houveErro = false;
+
+// Insere uma checagem no início de cada bloco de while/for (ignora textos e comentários).
+// Não cria linhas novas: os números de linha dos erros continuam certos.
+function protegerLacos(src, prefixo) {
+  let out = "", i = 0;
+  const n = src.length;
+  const pular = (j) => {
+    const c = src[j];
+    if (c === "/" && src[j + 1] === "/") { const k = src.indexOf("\n", j); return k < 0 ? n : k; }
+    if (c === "/" && src[j + 1] === "*") { const k = src.indexOf("*/", j + 2); return k < 0 ? n : k + 2; }
+    if (c === '"' || c === "'" || c === "`") {
+      let k = j + 1;
+      while (k < n && src[k] !== c) { if (src[k] === "\\") k++; k++; }
+      return k + 1;
+    }
+    return -1;
+  };
+  while (i < n) {
+    const p = pular(i);
+    if (p >= 0) { out += src.slice(i, p); i = p; continue; }
+    const m = /^(while|for)\b/.exec(src.slice(i, i + 6));
+    const antes = i === 0 ? " " : src[i - 1];
+    if (m && !/[\w$.]/.test(antes)) {
+      let j = i + m[1].length;
+      while (j < n && /\s/.test(src[j])) j++;
+      if (src[j] === "(") {
+        let prof = 0, k = j;
+        while (k < n) {
+          const q = pular(k);
+          if (q >= 0) { k = q; continue; }
+          if (src[k] === "(") prof++;
+          else if (src[k] === ")") { prof--; if (prof === 0) break; }
+          k++;
+        }
+        let f = k + 1;
+        while (f < n && /\s/.test(src[f])) f++;
+        if (src[f] === "{") {
+          out += src.slice(i, f + 1) + " if (++__voltas > " + LIMITE_VOLTAS + ") throw new Error('__LOOP_INFINITO__');";
+          i = f + 1;
+          continue;
+        }
+      }
+    }
+    out += src[i]; i++;
+  }
+  return prefixo + out;
+}
+
+// Mostra valores como o console do Chrome: vetor ['a', 'b'] com o tamanho (2) na frente
+function formatar(v, nivel) {
+  nivel = nivel || 0;
+  if (typeof v === "string") return nivel ? "'" + v + "'" : v;
+  if (v === undefined) return "undefined";
+  if (v === null) return "null";
+  if (Array.isArray(v)) {
+    if (nivel > 4) return "[…]";
+    return (nivel ? "" : "(" + v.length + ") ") + "[" + v.map((x) => formatar(x, nivel + 1)).join(", ") + "]";
+  }
+  if (typeof v === "object") {
+    if (nivel > 4) return "{…}";
+    try { return "{" + Object.entries(v).map(([k, x]) => k + ": " + formatar(x, nivel + 1)).join(", ") + "}"; } catch (e) { return String(v); }
+  }
+  if (typeof v === "function") return "ƒ " + (v.name || "anônima") + "()";
+  return String(v);
+}
+
+function escrever(texto, classe) {
+  if (!classe || classe === "alerta") {
+    linhasMostradas++;
+    if (linhasMostradas === LIMITE_LINHAS + 1) { texto = "… saída muito longa: só as primeiras " + LIMITE_LINHAS + " linhas foram mostradas."; classe = "info"; }
+    else if (linhasMostradas > LIMITE_LINHAS) return;
+  }
+  const d = document.createElement("div");
+  d.className = classe || "linha";
+  d.textContent = texto;
+  saida.appendChild(d);
+  saida.scrollTop = saida.scrollHeight;
+}
+
+function traduzirErro(nomeErro, msg) {
+  let m;
+  if (/__LOOP_INFINITO__/.test(msg)) return ["Loop infinito! O laço passou de " + LIMITE_VOLTAS.toLocaleString("pt-BR") + " voltas e foi interrompido.", "Confira se alguma coisa muda dentro do laço (i++, i--, novo prompt) para a condição um dia ficar false."];
+  if (/__SEM_ENTRADAS__/.test(msg)) return ["O programa pediu mais respostas (prompt) do que o teste tem.", "Confira se tem prompt sobrando ou se o laço continua pedindo quando já deveria ter parado."];
+  if (/__SEM_PROMPT__/.test(msg)) return ["Este desafio não usa prompt.", "Use os valores do enunciado direto nas variáveis."];
+  if (nomeErro === "ReferenceError" && (m = msg.match(/^(\S+) is not defined/))) return ["“" + m[1] + "” não existe.", "Confira se escreveu o nome certo (maiúsculas contam!), se criou a variável com let/const antes de usar ou se esqueceu as aspas de um texto."];
+  if (nomeErro === "ReferenceError" && /before initialization/.test(msg)) return ["Variável usada antes de ser criada.", "Mova a linha do let/const para antes do uso."];
+  if (nomeErro === "TypeError" && /constant variable/.test(msg)) return ["Você tentou mudar uma const.", "Constantes não mudam. Se o valor precisa mudar, use let."];
+  if (nomeErro === "TypeError" && /Cannot (set|read) properties of null/.test(msg)) return ["Elemento não encontrado na página.", "Confira se o id no getElementById é igual ao id da tag (maiúsculas contam) e se o <script> está depois do elemento."];
+  if (nomeErro === "TypeError" && (m = msg.match(/(\S+) is not a function/))) return ["“" + m[1] + "” não é uma função.", "Confira a escrita: console.log (com ponto), prompt, alert, toFixed... tudo como no exemplo."];
+  if (nomeErro === "SyntaxError") {
+    if (/Missing initializer in const/.test(msg)) return ["const sem valor.", "Toda const precisa nascer com um valor: const x = 0;"];
+    if (/lexically bound name|Unexpected token '(let|const|if|else|for|while|var)'|reserved word|Unexpected strict mode reserved/.test(msg)) return ["Nome proibido: palavra reservada.", "let, const, if, for... são palavras da linguagem. Escolha outro nome para a variável."];
+    if (/Unexpected token '-'/.test(msg)) return ["Hífen no nome da variável?", "O - é subtração. Use camelCase: idadeAluno."];
+    if (/Unexpected number/.test(msg)) return ["Número no lugar errado.", "Nome de variável não pode começar com número (2nota → nota2). Confira também se falta um + entre as partes."];
+    if (/Unexpected (identifier|string)/.test(msg)) return ["Palavra inesperada: nome com espaço?", "Nome de variável não pode ter espaço: use camelCase (nomeAluno). Confira também se falta um + ou uma vírgula entre as partes."];
+    if (/already been declared/.test(msg)) return ["Variável criada duas vezes.", "Use let/const só na primeira vez. Depois, apenas o nome: idade = 17;"];
+    if (/Unexpected token 'else'/.test(msg)) return ["else sem if correspondente.", "Confira as chaves: o else vem logo depois do } que fecha o bloco do if. Não coloque ; entre } e else."];
+    if (/Unexpected token '\}'/.test(msg)) return ["Chave } sobrando.", "Conte as chaves: cada { precisa de exatamente um }."];
+    if (/Unexpected token '\)'|Unexpected end of input/.test(msg)) return ["Falta fechar uma chave } (ou sobra um parêntese ).", "Conte as chaves e os parênteses: cada um que abre precisa fechar."];
+    if (/Unexpected token '\{'/.test(msg)) return ["Chave { no lugar errado.", "A condição do if/while vai entre parênteses: if (condição) { ... }"];
+    if (/Invalid left-hand side in assignment/.test(msg)) return ["Use === para comparar.", "Um = só guarda valor. Para perguntar se é igual, use ===."];
+    if (/missing \) after argument list/.test(msg)) return ["Falta fechar um parêntese, uma aspa ou um + entre as partes.", "Todo ( precisa de um ), todo texto abre e fecha aspas e as partes de uma frase se juntam com +."];
+    if (/Unterminated template/.test(msg)) return ["Template string sem fechar.", "A frase que começa com crase ` precisa terminar com crase `."];
+    if (/Invalid or unexpected token|Unterminated string/.test(msg)) return ["Texto sem fechar as aspas, nome começando com número ou caractere estranho.", "Confira as aspas de cada texto. Nome de variável não pode começar com número (2nota → nota2)."];
+    return ["Erro de escrita (sintaxe).", "Confira parênteses, aspas, vírgulas e ponto e vírgula."];
+  }
+  return ["Erro ao executar.", ""];
+}
+
+function mostrarErro(nomeErro, msg, linha) {
+  houveErro = true;
+  const [titulo, dica] = traduzirErro(nomeErro, msg);
+  const d = document.createElement("div");
+  d.className = "erro";
+  const b = document.createElement("b");
+  b.textContent = "⚠ " + (linha ? "Linha " + linha + ": " : "") + titulo;
+  d.appendChild(b);
+  if (dica) d.appendChild(document.createTextNode(dica));
+  if (!/__(LOOP_INFINITO|SEM_ENTRADAS|SEM_PROMPT)__/.test(msg)) {
+    const orig = document.createElement("div");
+    orig.style.cssText = "margin-top:6px;font-size:12px;opacity:.8;font-family:Consolas,monospace";
+    orig.textContent = "Mensagem original: " + nomeErro + ": " + msg;
+    d.appendChild(orig);
+  }
+  const t = saida.querySelector(".teste");
+  if (t) t.after(d); else saida.prepend(d);
+  saida.scrollTop = 0;
+  if (linha) marcarErro(linha);
+}
+
+// Descobre a linha de um erro de sintaxe pedindo para o navegador ler o código dentro de uma função que nunca roda.
+function linhaDaSintaxe(src) {
+  let linha = null;
+  const h = (ev) => { linha = ev.lineno - 1; ev.preventDefault(); };
+  window.addEventListener("error", h);
+  const s = document.createElement("script");
+  s.textContent = "window.__checar = function () {\n" + src + "\n};";
+  document.body.appendChild(s); s.remove();
+  window.removeEventListener("error", h);
+  const total = src.split("\n").length;
+  return linha && linha >= 1 && linha <= total ? linha : null;
+}
+function linhaDaPilha(e) {
+  const m = /<anonymous>:(\d+):\d+/.exec(e && e.stack || "") || /> Function:(\d+):\d+/.exec(e && e.stack || "");
+  if (!m) return null;
+  const l = Number(m[1]) - 2;
+  return l >= 1 && l <= codigo.value.split("\n").length ? l : null;
+}
+
+// opcoes.entradas: respostas simuladas para o prompt (usadas no ✔ Verificar)
+function executar(opcoes) {
+  opcoes = opcoes || {};
+  if (!opcoes.manterSaida) saida.innerHTML = "";
+  marcarErro(null);
+  saidaAtual = []; houveErro = false; linhasMostradas = 0;
+  if (ehHTML(codigo.value)) { executarPagina(); return; }
+  const fila = opcoes.entradas ? opcoes.entradas.slice() : null;
+  const orig = { log: console.log, error: console.error, warn: console.warn, info: console.info, prompt: window.prompt, alert: window.alert };
+  const capturar = (...args) => { const t = args.map((x) => formatar(x)).join(" "); saidaAtual.push(t); escrever(t); };
+  console.log = capturar; console.info = capturar; console.warn = capturar;
+  console.error = (...args) => escrever(args.map((x) => formatar(x)).join(" "), "erro");
+  window.prompt = (msg, padrao) => {
+    let r;
+    if (fila) {
+      if (!fila.length) throw new Error(opcoes.entradas.length ? "__SEM_ENTRADAS__" : "__SEM_PROMPT__");
+      r = fila.shift();
+      r = r === null ? null : String(r);
+    } else {
+      r = orig.prompt.call(window, msg === undefined ? "" : msg, padrao === undefined ? "" : padrao);
+    }
+    escrever((msg === undefined ? "" : String(msg).replace(/\n/g, " ")) + " → " + mostrarEntrada(r), "entrada");
+    return r;
+  };
+  window.alert = (msg) => {
+    const t = formatar(msg === undefined ? "" : msg);
+    saidaAtual.push(t); escrever(t, "alerta");
+    if (!fila) orig.alert.call(window, t);
+  };
+  let fn = null;
+  try {
+    fn = new Function(protegerLacos(codigo.value, "let __voltas = 0; "));
+  } catch (e) {
+    mostrarErro(e.name, e.message, linhaDaSintaxe(codigo.value));
+  }
+  try {
+    if (fn) {
+      fn();
+      if (!saida.querySelector(".linha, .alerta, .erro")) escrever("O código rodou, mas não mostrou nada. Use console.log() para ver o resultado.", "info");
+      else escrever("✔ Fim da execução", "ok");
+    }
+  } catch (e) {
+    mostrarErro(e.name || "Error", String(e && e.message || e), /__/.test(e && e.message) ? null : linhaDaPilha(e));
+  } finally {
+    console.log = orig.log; console.error = orig.error; console.warn = orig.warn; console.info = orig.info;
+    window.prompt = orig.prompt; window.alert = orig.alert;
+  }
+}
+
+// ---------------------------------------------------------------------
+// Execução (modo Página HTML): roda num iframe e traz o console para cá
+// ---------------------------------------------------------------------
+let execucao = 0;
+function executarPagina() {
+  execucao++;
+  const id = execucao;
+  const espiao = "<script>(function(){var R=" + id + ",P=parent;var f=" + formatar.toString() + ";" +
+    "function s(t,x,l){P.postMessage({labjs:R,t:t,x:x,l:l},'*')}" +
+    "['log','info','warn'].forEach(function(k){var o=console[k];console[k]=function(){var a=[].slice.call(arguments);s('log',a.map(function(x){return f(x)}).join(' '));o.apply(console,a)}});" +
+    "var oa=window.alert;window.alert=function(m){s('alerta',m===undefined?'':f(m));oa.call(window,m)};" +
+    "var op=window.prompt;window.prompt=function(m,d){var r=op.call(window,m===undefined?'':m,d===undefined?'':d);s('entrada',String(m===undefined?'':m).replace(/\\n/g,' ')+' → '+(r===null?'(Cancelar)':r));return r};" +
+    "window.addEventListener('error',function(e){var m=String(e.message||'').replace(/^Uncaught /,'');var k=m.indexOf(':');s('erro',[k>0?m.slice(0,k):'Error',k>0?m.slice(k+1).trim():m],e.lineno)});" +
+    "})();var __voltas=0;<\/script>";
+  // protege os laços de cada <script> sem mudar a contagem de linhas
+  let src = codigo.value.replace(/(<script\b[^>]*>)([\s\S]*?)(<\/script>)/gi, (tudo, a, corpo, b) => (/\bsrc\s*=/.test(a) ? tudo : a + protegerLacos(corpo, "") + b));
+  const mh = /<head\b[^>]*>/i.exec(src) || /<html\b[^>]*>/i.exec(src) || /<!doctype[^>]*>/i.exec(src);
+  src = mh ? src.slice(0, mh.index + mh[0].length) + espiao + src.slice(mh.index + mh[0].length) : espiao + src;
+  $("pagina").srcdoc = src;
+  escrever("Página carregada. As mensagens do console aparecem aqui.", "info");
+}
+window.addEventListener("message", (ev) => {
+  const d = ev.data;
+  if (!d || d.labjs !== execucao || ev.source !== $("pagina").contentWindow) return;
+  const info = saida.querySelector(".info");
+  if (info && /Página carregada/.test(info.textContent)) info.remove();
+  if (d.t === "log") { saidaAtual.push(d.x); escrever(d.x); }
+  else if (d.t === "alerta") { saidaAtual.push(d.x); escrever(d.x, "alerta"); }
+  else if (d.t === "entrada") escrever(d.x, "entrada");
+  else if (d.t === "erro") {
+    const total = codigo.value.split("\n").length;
+    mostrarErro(d.x[0], d.x[1], d.l >= 1 && d.l <= total ? d.l : null);
+  }
+});
+
+// ---------------------------------------------------------------------
+// ✔ Verificar
+// ---------------------------------------------------------------------
+function semComentarios(src) { return src.replace(/\/\*[\s\S]*?\*\//g, "").replace(/(^|[^:"'`])\/\/.*$/gm, "$1"); }
+const semEspaco = (t) => t.replace(/\s+/g, "");
+function li(html) { const d = document.createElement("div"); d.innerHTML = html; return d; }
+
+function compararSaida(esp, veio) {
+  const problemas = [];
+  veio = veio.map((l) => l.replace(/\s+$/, ""));
+  for (let i = 0; i < Math.max(esp.length, veio.length); i++) {
+    const e = esp[i], v = veio[i];
+    if (e === v) continue;
+    if (v === undefined) { problemas.push(`Falta a linha ${i + 1}: <code>${esc(e)}</code>`); continue; }
+    if (e === undefined) { problemas.push(`Linha ${i + 1} sobrando: <code>${esc(v)}</code>`); continue; }
+    let dica = "";
+    if (e.replace(/\s/g, "") === v.replace(/\s/g, "")) dica = " (diferença de espaço)";
+    else if (e.toLowerCase() === v.toLowerCase()) dica = " (maiúscula/minúscula)";
+    else if (e.normalize("NFD").replace(/[̀-ͯ]/g, "") === v.normalize("NFD").replace(/[̀-ͯ]/g, "")) dica = " (acento)";
+    problemas.push(`Linha ${i + 1}: esperado <code>${esc(e)}</code>, veio <code>${esc(v)}</code>${dica}`);
+  }
+  return problemas;
+}
+
+function verificar() {
+  if (!desafioAtual) return;
+  const r = $("desafio-resultado");
+  r.innerHTML = "";
+  if (ehHTML(codigo.value)) {
+    r.appendChild(li('<span class="falha">Este desafio é só de JavaScript.</span> Apague as tags HTML e deixe só o código.'));
+    return;
+  }
+  const ts = desafioAtual.testes;
+  let problemas = [], rotulo = "";
+  for (let k = 0; k < ts.length; k++) {
+    const t = ts[k];
+    rotulo = ts.length > 1 ? `Teste ${k + 1} de ${ts.length}` : "Teste";
+    saida.innerHTML = "";
+    const cab = document.createElement("div");
+    cab.className = "teste";
+    cab.textContent = rotulo + (t.entradas.length ? " · digitando: " + t.entradas.map(mostrarEntrada).join(" | ") : "");
+    saida.appendChild(cab);
+    executar({ entradas: t.entradas, manterSaida: true });
+    if (houveErro) {
+      r.appendChild(li(`<span class="falha">✗ ${rotulo}: o código deu erro.</span> Leia a mensagem no console, corrija e verifique de novo.`));
+      return;
+    }
+    problemas = compararSaida(t.esperado, saidaAtual);
+    if (problemas.length) {
+      if (t.entradas.length) problemas.unshift(`Digitando <code>${esc(t.entradas.map(mostrarEntrada).join(" | "))}</code>:`);
+      break;
+    }
+  }
+  const limpo = semEspaco(semComentarios(codigo.value));
+  const regras = [];
+  // exigir "//" confere o código com os comentários (missões de legibilidade)
+  for (const [trecho, msg] of desafioAtual.exige || []) if (!(trecho.startsWith("//") ? semEspaco(codigo.value) : limpo).includes(semEspaco(trecho))) regras.push(esc(msg));
+  for (const [trecho, msg] of desafioAtual.proibe || []) if (limpo.includes(semEspaco(trecho))) regras.push(esc(msg));
+  if (!problemas.length && !regras.length) {
+    r.appendChild(li(`<span class="ok">✔ Desafio concluído!</span> ${ts.length > 1 ? "Passou nos " + ts.length + " testes." : "A saída bateu com a esperada."}`));
+    return;
+  }
+  r.appendChild(li(`<span class="falha">✗ Ainda não bateu${problemas.length && ts.length > 1 ? " (" + rotulo + ")" : ""}:</span>`));
+  const todos = problemas.concat(regras);
+  for (const p of todos.slice(0, 5)) r.appendChild(li(p.startsWith("Digitando") ? p : "• " + p));
+  if (todos.length > 5) r.appendChild(li(`… e mais ${todos.length - 5}.`));
+}
+
+// ---------------------------------------------------------------------
+// Baixar e abrir arquivos
+// ---------------------------------------------------------------------
+const INICIO = "// >>> código do laboratório", FIM = "// <<< fim do código";
+function nomeArquivo(ext) {
+  const salvo = lerLS(CHAVE_NOME) || "";
+  const nome = prompt("Seu nome (vai no nome do arquivo):", salvo);
+  if (nome === null) return null;
+  gravarLS(CHAVE_NOME, nome.trim());
+  const limpar = (t) => t.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^A-Za-z0-9]+/g, "_").replace(/^_+|_+$/g, "").toLowerCase().slice(0, 40);
+  const assunto = desafioAtual ? limpar(desafioAtual.nome) : "codigo";
+  return { arquivo: [limpar(nome) || "aluno", assunto || "codigo"].join("_") + "." + ext, nome: nome.trim() };
+}
+function hoje() { return new Date().toLocaleDateString("pt-BR"); }
+function baixarArquivo(texto, arquivo, tipo) {
+  // ﻿ (BOM): faz o Bloco de Notas antigo mostrar os acentos certos
+  const blob = new Blob(["﻿" + texto], { type: tipo + ";charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url; a.download = arquivo; a.style.display = "none";
+  document.body.appendChild(a);   // o link precisa estar na página (Firefox e alguns Edge)
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 60000);
+  saida.appendChild(li(`<span class="ok">⬇ Arquivo baixado: <b>${esc(arquivo)}</b> (pasta Downloads).</span>`));
+  saida.scrollTop = saida.scrollHeight;
+}
+$("baixar-js").addEventListener("click", () => {
+  const n = nomeArquivo("js");
+  if (!n) return;
+  const cab = `// Nome: ${n.nome}\n// ${desafioAtual ? "Desafio: " + desafioAtual.nome + "\n// " : ""}Baixado do Laboratório JS em ${hoje()}\n\n`;
+  baixarArquivo(cab + codigo.value, n.arquivo, "text/javascript");
+});
+$("baixar-html").addEventListener("click", () => {
+  const n = nomeArquivo("html");
+  if (!n) return;
+  let html;
+  if (ehHTML(codigo.value)) html = codigo.value;
+  else {
+    const corpo = codigo.value.split("\n").map((l) => (l ? "    " + l : l)).join("\n");
+    html = `<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>${esc(desafioAtual ? desafioAtual.nome.replace(/^\W+\s*/, "") : "Meu código")}</title>
+</head>
+<body>
+  <h1>${esc(desafioAtual ? desafioAtual.nome.replace(/^\W+\s*/, "") : "Meu código")}</h1>
+  <p>Nome: ${esc(n.nome)} · ${hoje()}</p>
+  <p>Aperte F12 e clique na aba Console para ver o resultado.</p>
+
+  <script>
+    ${INICIO}
+${corpo}
+    ${FIM}
+  <\/script>
+</body>
+</html>
+`;
+  }
+  baixarArquivo(html, n.arquivo, "text/html");
+});
+
+$("abrir").addEventListener("click", () => $("arquivo").click());
+$("arquivo").addEventListener("change", (e) => {
+  const f = e.target.files[0];
+  e.target.value = "";
+  if (!f) return;
+  const leitor = new FileReader();
+  leitor.onload = () => {
+    let t = String(leitor.result).replace(/^﻿/, "").replace(/\r\n/g, "\n");
+    const i = t.indexOf(INICIO), j = t.indexOf(FIM);
+    if (i >= 0 && j > i) {
+      // arquivo baixado daqui: volta só o código, sem o HTML em volta
+      t = t.slice(t.indexOf("\n", i) + 1, t.lastIndexOf("\n", j)).split("\n").map((l) => l.replace(/^ {4}/, "")).join("\n");
+    }
+    if (codigo.value.trim() && !confirm('Trocar o código do editor pelo arquivo "' + f.name + '"?')) return;
+    codigo.value = t;
+    codigo.scrollTop = 0;
+    aoMudar();
+    escrever("📂 Arquivo aberto: " + f.name, "info");
+  };
+  leitor.readAsText(f, "utf-8");
+});
+
+// ---------------------------------------------------------------------
+// Início
+// ---------------------------------------------------------------------
+$("verificar").addEventListener("click", verificar);
+$("fechar-desafio").addEventListener("click", () => mostrarDesafio(null));
+$("executar").addEventListener("click", () => executar());
+$("limpar").addEventListener("click", () => { saida.innerHTML = ""; marcarErro(null); });
+
+const fs = parseInt(lerLS(CHAVE_FS) || "", 10);
+if (fs) aplicarFonte(fs);
+codigo.value = lerLS(CHAVE) ?? codigoDe("Primeiro programa");
+const d0 = lerLS(CHAVE_DESAFIO);
+if (d0 && TODOS[d0]) mostrarDesafio(d0);
+atualizarLinhas();
+atualizarRealce();
+
+</script>
+</body>
+</html>
